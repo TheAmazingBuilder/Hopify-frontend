@@ -5,62 +5,34 @@ import {
   Mail, Phone, Calendar, CheckCircle2, Clock
 } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchDoctors, type ApiEmployee } from "@/lib/api/employees";
+
+function toUiDoctor(emp: ApiEmployee) {
+  const years = emp.hire_date
+    ? Math.max(0, Math.floor((Date.now() - new Date(emp.hire_date).getTime()) / (365.25 * 24 * 3600 * 1000)))
+    : 0;
+  return {
+    id: emp.uuid,
+    name: `Dr. ${emp.full_name}`,
+    specialty: emp.specialization ?? emp.role_type,
+    rating: "-",
+    reviews: 0,
+    status: emp.is_active ? "Available" : "Busy",
+    email: emp.email ?? "-",
+    phone: emp.phone ?? "-",
+    experience: `${years} years`,
+    avatar: emp.full_name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase(),
+  };
+}
 import { cn } from "@/lib/utils";
 import AddDoctorModal from "@/components/modals/add-doctor-modal";
 
-const doctors = [
-  {
-    id: 1,
-    name: "Dr. Sarah Miller",
-    specialty: "Cardiologist",
-    rating: 4.9,
-    reviews: 128,
-    status: "Available",
-    email: "s.miller@hopify.com",
-    phone: "+1 (555) 123-4567",
-    experience: "12 years",
-    avatar: "SM"
-  },
-  {
-    id: 2,
-    name: "Dr. James Wilson",
-    specialty: "Neurologist",
-    rating: 4.8,
-    reviews: 94,
-    status: "Busy",
-    email: "j.wilson@hopify.com",
-    phone: "+1 (555) 234-5678",
-    experience: "15 years",
-    avatar: "JW"
-  },
-  {
-    id: 3,
-    name: "Dr. Elena Rodriguez",
-    specialty: "Pediatrician",
-    rating: 5.0,
-    reviews: 215,
-    status: "Available",
-    email: "e.rodriguez@hopify.com",
-    phone: "+1 (555) 345-6789",
-    experience: "8 years",
-    avatar: "ER"
-  },
-  {
-    id: 4,
-    name: "Dr. Robert Chen",
-    specialty: "Dermatologist",
-    rating: 4.7,
-    reviews: 86,
-    status: "On Break",
-    email: "r.chen@hopify.com",
-    phone: "+1 (555) 456-7890",
-    experience: "10 years",
-    avatar: "RC"
-  }
-];
-
 export default function DoctorsPage() {
   const [searchQuery, setSearchQuery] = useState("");
+
+  const { data: doctorsData } = useQuery({ queryKey: ["doctors"], queryFn: fetchDoctors });
+  const doctors = (doctorsData?.data ?? []).map(toUiDoctor);
 
   const filteredDoctors = doctors.filter(doc => 
     doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||

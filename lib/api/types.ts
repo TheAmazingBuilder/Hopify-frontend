@@ -38,12 +38,18 @@ export interface ApiPatient {
   mrn: string;
   fname: string;
   lname: string;
+  full_name?: string;
   email: string | null;
   phone: string | null;
   dob: string | null;
   gender: string | null;
-  status: string | null;
+  blood_type?: string | null;
+  city?: string | null;
+  status?: string | null;
   created_at: string | null;
+  allergies?: Array<{ allergen?: string; name?: string }>;
+  antecedents?: Array<{ condition?: string; name?: string; description?: string }>;
+  insurances?: Array<{ provider?: string; policy_number?: string }>;
 }
 
 export interface ApiAppointment {

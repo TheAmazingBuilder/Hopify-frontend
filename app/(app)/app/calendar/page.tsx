@@ -1,20 +1,34 @@
+"use client";
+
 import FullCalendarWrapper from "@/components/calendar/full-calendar-wrapper";
 import { User, Clock, AlertCircle, Video, UserPlus, Search } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchDoctors } from "@/lib/api/employees";
+import { fetchAppointmentsToday } from "@/lib/api/dashboard";
 import { cn } from "@/lib/utils";
 
-const doctorAvailability = [
-  { name: "Dr. Sarah Miller", status: "Available", color: "bg-teal-500", patients: 4 },
-  { name: "Dr. James Chen", status: "In Session", color: "bg-amber-500", patients: 12 },
-  { name: "Dr. Elena Rodriguez", status: "On Break", color: "bg-slate-400", patients: 0 },
-];
-
-const liveQueue = [
-  { id: "Q-104", name: "Marc Aubert", time: "10:15 AM", type: "Urgent", color: "text-rose-600" },
-  { id: "Q-105", name: "Sophie Laurent", time: "10:30 AM", type: "Routine", color: "text-teal-600" },
-  { id: "Q-106", name: "Kevin Durant", time: "10:45 AM", type: "Video", color: "text-indigo-600" },
-];
-
 export default function CalendarPage() {
+  const { data: doctorsData } = useQuery({ queryKey: ["doctors"], queryFn: fetchDoctors });
+  const { data: todayData } = useQuery({ queryKey: ["dashboard", "appointments-today"], queryFn: fetchAppointmentsToday, refetchInterval: 60_000 });
+
+  const todayAppointments = todayData?.data.appointments ?? [];
+  const doctorAvailability = (doctorsData?.data ?? []).map((doc) => ({
+    name: `Dr. ${doc.full_name}`,
+    status: doc.is_active ? "Available" : "On Break",
+    color: doc.is_active ? "bg-teal-500" : "bg-slate-400",
+    patients: todayAppointments.filter((a) => a.doctor?.uuid === doc.uuid).length,
+  }));
+  const liveQueue = todayAppointments
+    .filter((a) => a.status === "pending" || a.status === "confirmed")
+    .slice(0, 5)
+    .map((a) => ({
+      id: a.patient?.mrn ?? a.uuid.slice(0, 8),
+      name: a.patient?.name ?? "Unknown patient",
+      time: new Date(a.start_time).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }),
+      type: a.type ?? "Routine",
+      color: "text-teal-600",
+    }));
+
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">

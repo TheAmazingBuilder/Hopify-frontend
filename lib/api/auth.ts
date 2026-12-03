@@ -26,6 +26,25 @@ export function fetchMe(slug: string, token: string): Promise<{ user: ApiUser }>
   return apiFetch<{ user: ApiUser }>("/auth/me", { token, origin: tenantApiUrl(slug) });
 }
 
+export function forgotPassword(slug: string, email: string): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>("/auth/forgot-password", {
+    method: "POST",
+    body: { email },
+    origin: tenantApiUrl(slug),
+  });
+}
+
+export function resetPasswordWithToken(
+  slug: string,
+  input: { email: string; token: string; password: string; password_confirmation: string },
+): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>("/auth/reset-password", {
+    method: "POST",
+    body: input,
+    origin: tenantApiUrl(slug),
+  });
+}
+
 export function logoutFromClinic(slug: string, token: string): Promise<{ message: string }> {
   return apiFetch<{ message: string }>("/auth/logout", {
     method: "POST",

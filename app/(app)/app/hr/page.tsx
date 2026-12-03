@@ -1,6 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchEmployees, fetchLeaveRequests, type ApiEmployee, type ApiLeaveRequest } from "@/lib/api/employees";
+
+function toUiEmployee(emp: ApiEmployee) {
+  return {
+    id: emp.employee_number ?? emp.uuid,
+    name: emp.full_name,
+    role: emp.specialization ?? emp.role_type,
+    dept: emp.department?.name ?? "-",
+    status: emp.is_active ? "Active" : "Inactive",
+    salary: "-",
+    shift: "-",
+    attendance: emp.is_active ? "100%" : "0%",
+  };
+}
+
+function toUiLeaveRequest(req: ApiLeaveRequest) {
+  const fmt = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "2-digit" });
+  return {
+    id: req.uuid,
+    name: req.employee?.full_name ?? "Unknown employee",
+    type: req.type,
+    duration: `${req.days_count} Days`,
+    status: req.status.charAt(0).toUpperCase() + req.status.slice(1),
+    date: `${fmt(req.start_date)} - ${fmt(req.end_date)}`,
+  };
+}
 import { 
   Users, Calendar, Clock, DollarSign, Briefcase, 
   Search, Filter, Plus, MoreVertical, CheckCircle2, 
@@ -9,20 +36,12 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const employees = [
-  { id: "EMP-101", name: "Dr. Sarah Miller", role: "Chief Surgeon", dept: "Surgery", status: "Active", salary: "$12,500", shift: "08:00 - 16:00", attendance: "98%" },
-  { id: "EMP-102", name: "Nurse Jessica White", role: "Head Nurse", dept: "Emergency", status: "On Leave", salary: "$5,200", shift: "20:00 - 04:00", attendance: "94%" },
-  { id: "EMP-103", name: "Marc Aubert", role: "Admin Director", dept: "Administration", status: "Active", salary: "$8,000", shift: "09:00 - 17:00", attendance: "100%" },
-  { id: "EMP-104", name: "Dr. Robert Chen", role: "Pediatrician", dept: "Pediatrics", status: "Active", salary: "$10,500", shift: "08:00 - 16:00", attendance: "92%" },
-];
-
-const leaveRequests = [
-  { id: 1, name: "Nurse Jessica White", type: "Annual Leave", duration: "5 Days", status: "Approved", date: "May 12 - May 17" },
-  { id: 2, name: "Dr. Robert Chen", type: "Sick Leave", duration: "2 Days", status: "Pending", date: "May 15 - May 16" },
-];
-
 export default function HRPage() {
   const [activeTab, setActiveTab] = useState("Directory");
+  const { data: employeesData } = useQuery({ queryKey: ["employees"], queryFn: () => fetchEmployees(1) });
+  const { data: leaveData } = useQuery({ queryKey: ["leave-requests"], queryFn: fetchLeaveRequests });
+  const employees = (employeesData?.data ?? []).map(toUiEmployee);
+  const leaveRequests = (leaveData?.data ?? []).map(toUiLeaveRequest);
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">

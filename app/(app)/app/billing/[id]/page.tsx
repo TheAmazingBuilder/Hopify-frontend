@@ -9,31 +9,39 @@ import {
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+import { fetchInvoice, type ApiInvoiceDetail } from "@/lib/api/billing";
+
+function toUiInvoiceDetail(inv: ApiInvoiceDetail) {
+  const fmt = (d: string | null) => d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "-";
+  return {
+    id: inv.invoice_number,
+    date: fmt(inv.issued_at ?? inv.created_at),
+    dueDate: fmt(inv.due_date),
+    status: inv.status === "paid" ? "Paid" : inv.due_date && new Date(inv.due_date).getTime() < Date.now() ? "Overdue" : "Pending",
+    patient: {
+      name: inv.patient ? `${inv.patient.fname} ${inv.patient.lname}`.trim() : "Unknown patient",
+      email: inv.patient?.email ?? "-",
+      phone: inv.patient?.phone ?? "-",
+      address: inv.patient?.city ?? "-",
+    },
+    items: (inv.items ?? []).map((item) => ({
+      description: item.description,
+      qty: Number(item.quantity),
+      price: Number(item.unit_price),
+    })),
+    tax: Number(inv.tax_amount ?? 0),
+    total: Number(inv.total_amount),
+  };
+}
 
 export default function InvoiceDetailsPage() {
   const params = useParams();
   const id = params.id as string;
-
-  // Mock data for the detailed invoice
-  const invoice = {
-    id: id || "INV-2024-002",
-    date: "May 03, 2024",
-    dueDate: "May 10, 2024",
-    status: "Pending",
-    patient: {
-      name: "Sarah Miller",
-      email: "sarah.m@example.com",
-      phone: "+1 (555) 123-4567",
-      address: "123 Healthcare Ave, Suite 405, NY 10001"
-    },
-    items: [
-      { description: "General Consultation", qty: 1, price: 150.00 },
-      { description: "Cardiac Surgery", qty: 1, price: 2200.00 },
-      { description: "Post-op Care Package", qty: 1, price: 100.00 }
-    ],
-    tax: 0,
-    total: 2450.00
-  };
+  const { data: invoiceResponse } = useQuery({ queryKey: ["invoice", id], queryFn: () => fetchInvoice(id) });
+  const invoice = invoiceResponse?.data
+    ? toUiInvoiceDetail(invoiceResponse.data)
+    : { id, date: "-", dueDate: "-", status: "Pending", patient: { name: "-", email: "-", phone: "-", address: "-" }, items: [] as Array<{ description: string; qty: number; price: number }>, tax: 0, total: 0 };
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-12">

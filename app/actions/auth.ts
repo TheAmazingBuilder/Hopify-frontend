@@ -3,7 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/api/client";
-import { loginToClinic, logoutFromClinic, registerClinic } from "@/lib/api/auth";
+import {
+  forgotPassword,
+  loginToClinic,
+  logoutFromClinic,
+  registerClinic,
+  resetPasswordWithToken,
+} from "@/lib/api/auth";
 import { clearSession, getSession, setSession } from "@/lib/auth/session";
 
 function errorMessage(error: unknown): string {
@@ -74,7 +80,38 @@ export async function logout() {
 }
 
 export async function resetPassword(formData: FormData) {
-  void formData;
-  // Password reset by email is not implemented on the backend yet.
-  return { error: "Password reset is not available yet. Please contact your administrator." };
+  const slug = String(formData.get("clinic") ?? "").trim().toLowerCase();
+  const email = String(formData.get("email") ?? "");
+
+  if (!slug) {
+    return { error: "Please enter your clinic identifier." };
+  }
+
+  try {
+    await forgotPassword(slug, email);
+  } catch (error) {
+    return { error: errorMessage(error) };
+  }
+
+  return { success: "If an account exists for this email, a password reset link has been sent." };
+}
+
+export async function completePasswordReset(formData: FormData) {
+  const slug = String(formData.get("clinic") ?? "").trim().toLowerCase();
+  const email = String(formData.get("email") ?? "");
+  const token = String(formData.get("token") ?? "");
+  const password = String(formData.get("password") ?? "");
+
+  try {
+    await resetPasswordWithToken(slug, {
+      email,
+      token,
+      password,
+      password_confirmation: password,
+    });
+  } catch (error) {
+    return { error: errorMessage(error) };
+  }
+
+  redirect("/login");
 }

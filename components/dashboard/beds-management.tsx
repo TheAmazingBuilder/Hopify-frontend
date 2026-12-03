@@ -1,6 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchBeds } from "@/lib/api/dashboard";
+
+const DEPT_COLORS = [
+  "text-rose-500 bg-rose-500/10",
+  "text-teal-500 bg-teal-500/10",
+  "text-indigo-500 bg-indigo-500/10",
+  "text-purple-500 bg-purple-500/10",
+  "text-amber-500 bg-amber-500/10",
+  "text-cyan-500 bg-cyan-500/10",
+];
 import { 
   Bed, 
   Search, 
@@ -16,25 +27,20 @@ import {
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
-const departments = [
-  { id: "icu", name: "ICU (Critical Care)", capacity: 12, occupied: 10, color: "text-rose-500 bg-rose-500/10" },
-  { id: "surgery", name: "Surgery Unit", capacity: 20, occupied: 14, color: "text-teal-500 bg-teal-500/10" },
-  { id: "general", name: "General Medicine", capacity: 30, occupied: 18, color: "text-indigo-500 bg-indigo-500/10" },
-  { id: "maternity", name: "Maternity Ward", capacity: 15, occupied: 12, color: "text-purple-500 bg-purple-500/10" },
-];
-
-const generateBeds = (deptId: string, count: number, occupiedCount: number) => {
-  return Array.from({ length: count }).map((_, i) => ({
-    id: `${deptId}-b${i + 1}`,
-    name: `Bed ${i + 1}`,
-    status: i < occupiedCount ? "occupied" : i < occupiedCount + 2 ? "reserved" : "available",
-    patient: i < occupiedCount ? "Patient Anonymous" : null,
-  }));
-};
-
 export default function BedsManagement() {
-  const [selectedDept, setSelectedDept] = useState(departments[0]);
-  const beds = generateBeds(selectedDept.id, selectedDept.capacity, selectedDept.occupied);
+  const { data } = useQuery({ queryKey: ["dashboard", "beds"], queryFn: fetchBeds, refetchInterval: 60_000 });
+  const departments = (data?.data.by_department ?? []).map((dept, idx) => ({
+    id: dept.name,
+    name: dept.name,
+    capacity: dept.capacity,
+    occupied: dept.occupied,
+    color: DEPT_COLORS[idx % DEPT_COLORS.length],
+  }));
+  const [selectedDeptId, setSelectedDeptId] = useState<string | null>(null);
+  const selectedDept = departments.find((d) => d.id === selectedDeptId) ?? departments[0];
+  const beds = (data?.data.beds ?? [])
+    .filter((bed) => bed.department === selectedDept?.name)
+    .map((bed) => ({ id: bed.uuid, name: bed.name, status: bed.status, patient: null as string | null }));
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[3rem] shadow-sm overflow-hidden flex flex-col h-full">
@@ -65,7 +71,7 @@ export default function BedsManagement() {
           {departments.map((dept) => (
             <button
               key={dept.id}
-              onClick={() => setSelectedDept(dept)}
+              onClick={() => setSelectedDeptId(dept.id)}
               className={cn(
                 "px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border-2",
                 selectedDept.id === dept.id 
@@ -85,7 +91,7 @@ export default function BedsManagement() {
           {/* Main Grid Map */}
           <div className="lg:col-span-8">
             <div className="flex items-center justify-between mb-6">
-               <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Bed Map: {selectedDept.name}</h4>
+               <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Bed Map: {selectedDept?.name ?? "-"}</h4>
                <div className="flex gap-4">
                   <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
                      <div className="w-2 h-2 rounded-full bg-emerald-500" /> Free

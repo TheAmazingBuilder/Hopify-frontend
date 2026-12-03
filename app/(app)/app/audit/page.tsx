@@ -1,6 +1,32 @@
 "use client";
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchAuditLogs, type ApiAuditLog } from "@/lib/api/audit";
+
+function firstValue(values: Record<string, unknown> | null): string {
+  if (!values) return "-";
+  const entries = Object.entries(values);
+  return entries.length ? String(entries[0][1]) : "-";
+}
+
+function toUiAuditLog(log: ApiAuditLog) {
+  const modelName = log.model_type?.split("\\").pop() ?? "Record";
+  return {
+    id: log.uuid.slice(0, 8),
+    user: log.user?.name ?? "System",
+    role: log.user?.email ?? "-",
+    action: log.action,
+    entity: `${modelName} ${log.model_uuid ? log.model_uuid.slice(0, 8) : ""}`.trim(),
+    field: log.new_values ? Object.keys(log.new_values)[0] ?? "-" : "-",
+    oldValue: firstValue(log.old_values),
+    newValue: firstValue(log.new_values),
+    time: log.created_at ? new Date(log.created_at).toLocaleString("en-US", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "-",
+    ip: log.ip_address ?? "-",
+    status: "Verified",
+    hash: log.uuid,
+  };
+}
 import { 
   History, 
   Search, 
@@ -21,67 +47,10 @@ import {
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
-const fullAuditLogs = [
-  { 
-    id: "LOG-89021", 
-    user: "Dr. Tajuddin", 
-    role: "Chief Surgeon",
-    action: "Updated Medical Record", 
-    entity: "Patient #S-092 (Sarah Miller)",
-    field: "Blood Pressure",
-    oldValue: "120/80",
-    newValue: "145/95",
-    time: "2026-05-15 10:45 AM", 
-    ip: "192.168.1.45",
-    status: "Verified",
-    hash: "sha256:7f8e...9d2a"
-  },
-  { 
-    id: "LOG-89022", 
-    user: "Nurse Elena", 
-    role: "ICU Staff",
-    action: "Administered Medication", 
-    entity: "Patient #I-004 (Marc Rossi)",
-    field: "Dosage (Morphine)",
-    oldValue: "0mg",
-    newValue: "5mg",
-    time: "2026-05-15 11:02 AM", 
-    ip: "192.168.1.58",
-    status: "Verified",
-    hash: "sha256:a3d1...4e5b"
-  },
-  { 
-    id: "LOG-89023", 
-    user: "System Admin", 
-    role: "Admin",
-    action: "Changed Permissions", 
-    entity: "Role: Lab Technician",
-    field: "Delete Records",
-    oldValue: "Disabled",
-    newValue: "Enabled",
-    time: "2026-05-15 11:15 AM", 
-    ip: "10.0.0.12",
-    status: "Warning",
-    hash: "sha256:c9b2...1a8f"
-  },
-  { 
-    id: "LOG-89024", 
-    user: "Pharmacist John", 
-    role: "Pharmacy Manager",
-    action: "Stock Inventory Update", 
-    entity: "Drug: Paracetamol 500mg",
-    field: "Quantity",
-    oldValue: "450 units",
-    newValue: "2000 units",
-    time: "2026-05-15 11:20 AM", 
-    ip: "172.16.0.4",
-    status: "Verified",
-    hash: "sha256:f4e0...8b3c"
-  },
-];
-
 export default function AuditPage() {
   const [selectedLog, setSelectedLog] = useState<typeof fullAuditLogs[0] | null>(null);
+  const { data: auditData } = useQuery({ queryKey: ["audit-logs"], queryFn: () => fetchAuditLogs(1) });
+  const fullAuditLogs = (auditData?.data ?? []).map(toUiAuditLog);
 
   return (
     <div className="max-w-[1600px] mx-auto space-y-10 pb-20">

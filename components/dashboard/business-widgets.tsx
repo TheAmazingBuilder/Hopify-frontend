@@ -14,8 +14,20 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { fetchFinanceSummary, fetchHrSummary, fetchPharmacySummary } from "@/lib/api/dashboard";
 
 export default function BusinessWidgets() {
+  const { data: pharmacyData } = useQuery({ queryKey: ["dashboard", "pharmacy"], queryFn: fetchPharmacySummary, refetchInterval: 60_000 });
+  const { data: financeData } = useQuery({ queryKey: ["dashboard", "finance"], queryFn: fetchFinanceSummary, refetchInterval: 60_000 });
+  const { data: hrData } = useQuery({ queryKey: ["dashboard", "hr"], queryFn: fetchHrSummary, refetchInterval: 60_000 });
+
+  const pharmacy = pharmacyData?.data;
+  const finance = financeData?.data;
+  const hr = hrData?.data;
+  const totalStaff = hr ? Object.values(hr.employees_by_role).reduce((sum, n) => sum + n, 0) : 0;
+  const fmt = (n?: number) => (n ?? 0).toLocaleString("en-CA", { maximumFractionDigits: 0 });
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       
@@ -32,7 +44,7 @@ export default function BusinessWidgets() {
              </div>
              <h4 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">Pharmacy</h4>
           </div>
-          <span className="text-[10px] font-black text-teal-600 uppercase tracking-widest bg-teal-50 dark:bg-teal-500/10 px-2 py-1 rounded-lg">Stock: 85%</span>
+          <span className="text-[10px] font-black text-teal-600 uppercase tracking-widest bg-teal-50 dark:bg-teal-500/10 px-2 py-1 rounded-lg">Transactions today: {pharmacy?.transactions_today ?? 0}</span>
         </div>
 
         <div className="space-y-4">
@@ -41,21 +53,21 @@ export default function BusinessWidgets() {
                  <div className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Low Stock Alerts</span>
               </div>
-              <span className="text-xs font-black text-rose-500">12</span>
+              <span className="text-xs font-black text-rose-500">{pharmacy?.low_stock.length ?? 0}</span>
            </div>
            <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 group cursor-pointer">
               <div className="flex items-center gap-3">
                  <div className="w-2 h-2 rounded-full bg-amber-500" />
                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Expired (30d)</span>
               </div>
-              <span className="text-xs font-black text-amber-500">05</span>
+              <span className="text-xs font-black text-amber-500">{pharmacy?.expiring_within_30_days ?? 0}</span>
            </div>
         </div>
 
         <div className="pt-2">
            <div className="flex justify-between text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">
               <span>Stock Value</span>
-              <span>145,200 CAD</span>
+              <span>{fmt(pharmacy?.inventory_value)} CAD</span>
            </div>
            <div className="h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
               <div className="h-full w-[85%] bg-teal-500 rounded-full" />
@@ -83,22 +95,22 @@ export default function BusinessWidgets() {
         <div className="grid grid-cols-2 gap-4">
            <div className="space-y-1">
               <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Daily Revenue</p>
-              <p className="text-xl font-black text-slate-900 dark:text-white tracking-tighter">12,450<span className="text-[10px] text-slate-400 ml-1">CAD</span></p>
+              <p className="text-xl font-black text-slate-900 dark:text-white tracking-tighter">{fmt(finance?.revenue_today)}<span className="text-[10px] text-slate-400 ml-1">CAD</span></p>
            </div>
            <div className="space-y-1 text-right">
-              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Monthly Goal</p>
-              <p className="text-xl font-black text-emerald-500 tracking-tighter">72%</p>
+              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Revenue This Month</p>
+              <p className="text-xl font-black text-emerald-500 tracking-tighter">{fmt(finance?.revenue_this_month)}</p>
            </div>
         </div>
 
         <div className="space-y-3">
            <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
               <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-rose-500" /> Overdue Invoices</span>
-              <span className="font-black text-rose-600">8,200 $</span>
+              <span className="font-black text-rose-600">{fmt(finance?.outstanding_amount)} $</span>
            </div>
            <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
               <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-indigo-500" /> Insurance Claims</span>
-              <span className="font-black text-indigo-600">45k $</span>
+              <span className="font-black text-indigo-600">{finance?.invoices_by_status?.paid ?? 0} paid</span>
            </div>
         </div>
 
@@ -134,19 +146,19 @@ export default function BusinessWidgets() {
                       </div>
                     ))}
                  </div>
-                 <span className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest">24 Active Staff</span>
+                 <span className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest">{totalStaff} Active Staff</span>
               </div>
               <span className="text-[9px] font-bold text-teal-500 uppercase">Coverage OK</span>
            </div>
 
            <div className="grid grid-cols-2 gap-3">
               <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700">
-                 <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Absences</p>
-                 <p className="text-sm font-black text-rose-500">02</p>
+                 <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">On Shift Today</p>
+                 <p className="text-sm font-black text-rose-500">{hr?.on_shift_today ?? 0}</p>
               </div>
               <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700">
                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Leave Requests</p>
-                 <p className="text-sm font-black text-indigo-500">06</p>
+                 <p className="text-sm font-black text-indigo-500">{hr?.pending_leave_requests ?? 0}</p>
               </div>
            </div>
         </div>

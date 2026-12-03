@@ -1,6 +1,23 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { fetchCharts, fetchFeed } from "@/lib/api/dashboard";
+
+function seriesToPath(series: Array<{ total: number }>): string {
+  if (series.length === 0) return "M0,200 L800,200";
+  const max = Math.max(...series.map((s) => s.total), 1);
+  const step = 800 / Math.max(series.length - 1, 1);
+  return series
+    .map((s, idx) => `${idx === 0 ? "M" : "L"}${Math.round(idx * step)},${Math.round(190 - (s.total / max) * 170)}`)
+    .join(" ");
+}
+
+const FEED_META: Record<string, { title: string; icon: typeof Activity; color: string }> = {
+  created: { title: "Record Created", icon: UserPlus, color: "text-emerald-500 bg-emerald-500/10" },
+  updated: { title: "Record Updated", icon: CheckCircle2, color: "text-teal-500 bg-teal-500/10" },
+  deleted: { title: "Record Deleted", icon: Activity, color: "text-rose-500 bg-rose-500/10" },
+};
 import { 
   TrendingUp, 
   Users, 
@@ -15,14 +32,28 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const recentActivity = [
-  { id: 1, type: "admission", title: "New Admission", user: "Reception", desc: "Patient: Alice Cooper — ICU-02", time: "09:42 AM", icon: UserPlus, color: "text-emerald-500 bg-emerald-500/10" },
-  { id: 2, type: "payment", title: "Payment Received", user: "Billing", desc: "Invoice #892 — 450.00 CAD", time: "09:15 AM", icon: DollarSign, color: "text-blue-500 bg-blue-500/10" },
-  { id: 3, type: "consultation", title: "Consultation Closed", user: "Dr. Tajuddin", desc: "Patient: Bob Marley — Report signed", time: "08:50 AM", icon: CheckCircle2, color: "text-teal-500 bg-teal-500/10" },
-  { id: 4, type: "emergency", title: "Emergency Alert", user: "Nursing", desc: "Abnormal vital signs — Room 104", time: "08:30 AM", icon: Activity, color: "text-rose-500 bg-rose-500/10" },
-];
-
 export default function AnalyticsAndActivity() {
+  const { data: chartsData } = useQuery({ queryKey: ["dashboard", "charts"], queryFn: fetchCharts, refetchInterval: 60_000 });
+  const { data: feedData } = useQuery({ queryKey: ["dashboard", "feed"], queryFn: fetchFeed, refetchInterval: 60_000 });
+
+  const admissionsPath = seriesToPath(chartsData?.data.admissions_last_7_days ?? []);
+  const dayLabels = (chartsData?.data.admissions_last_7_days ?? []).map((d) =>
+    new Date(d.date).toLocaleDateString("en-US", { weekday: "short" }),
+  );
+  const recentActivity = (feedData?.data ?? []).map((entry, idx) => {
+    const meta = FEED_META[entry.action] ?? { title: entry.action, icon: Activity, color: "text-slate-500 bg-slate-500/10" };
+    return {
+      id: idx + 1,
+      type: entry.action,
+      title: meta.title,
+      user: entry.model_type?.split("\\").pop() ?? "System",
+      desc: entry.model_uuid ? `Record ${entry.model_uuid.slice(0, 8)}` : "",
+      time: entry.created_at ? new Date(entry.created_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "",
+      icon: meta.icon,
+      color: meta.color,
+    };
+  });
+
   return (
     <div className="space-y-12">
       
@@ -59,16 +90,16 @@ export default function AnalyticsAndActivity() {
                 <motion.path
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: 1 }}
-                  d="M0,150 L100,130 L200,160 L300,80 L400,100 L500,40 L600,60 L700,20 L800,50"
+                  d={admissionsPath}
                   fill="none"
                   stroke="#14b8a6"
                   strokeWidth="4"
                   strokeLinecap="round"
                 />
-                <path d="M0,150 L100,130 L200,160 L300,80 L400,100 L500,40 L600,60 L700,20 L800,50 V200 H0 Z" fill="url(#grad-admissions)" />
+                <path d={`${admissionsPath} V200 H0 Z`} fill="url(#grad-admissions)" />
              </svg>
              <div className="flex justify-between mt-4 text-[9px] font-black text-slate-400 uppercase tracking-widest">
-                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                {dayLabels.map((label, i) => <span key={i}>{label}</span>)}
              </div>
           </div>
         </motion.div>

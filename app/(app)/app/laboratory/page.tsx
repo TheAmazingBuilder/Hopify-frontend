@@ -1,6 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchLabOrders, type ApiLabOrder } from "@/lib/api/clinical";
+
+function toUiLabRequest(order: ApiLabOrder) {
+  const statusMap: Record<string, string> = { pending: "Pending", in_progress: "Processing", completed: "Completed", cancelled: "Cancelled" };
+  const priorityMap: Record<string, string> = { stat: "Urgent", urgent: "Urgent", routine: "Routine" };
+  return {
+    id: order.order_number,
+    patient: order.patient ? `${order.patient.fname} ${order.patient.lname}`.trim() : "Unknown patient",
+    type: order.items?.[0]?.test_name ?? order.items?.[0]?.name ?? "Lab Order",
+    doctor: order.ordered_by ? `Dr. ${order.ordered_by.fname} ${order.ordered_by.lname}` : "-",
+    status: statusMap[order.status] ?? order.status,
+    priority: priorityMap[order.priority] ?? order.priority,
+    date: new Date(order.created_at).toLocaleString("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }),
+  };
+}
 import { 
   FlaskConical, 
   Search, 
@@ -22,47 +38,11 @@ import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 
-const labRequests = [
-  { 
-    id: "LAB-8821", 
-    patient: "Md Tajuddin", 
-    type: "Blood Test", 
-    doctor: "Dr. Sarah Miller", 
-    status: "Pending", 
-    priority: "Urgent",
-    date: "2026-05-11 09:30"
-  },
-  { 
-    id: "LAB-8820", 
-    patient: "Sarah Miller", 
-    type: "MRI Brain", 
-    doctor: "Dr. James Chen", 
-    status: "Processing", 
-    priority: "Normal",
-    date: "2026-05-11 08:15"
-  },
-  { 
-    id: "LAB-8819", 
-    patient: "Asif Khan", 
-    type: "Urine Analysis", 
-    doctor: "Dr. Elena Rodriguez", 
-    status: "Completed", 
-    priority: "Normal",
-    date: "2026-05-10 14:20"
-  },
-  { 
-    id: "LAB-8818", 
-    patient: "John Davis", 
-    type: "Chest X-Ray", 
-    doctor: "Dr. Sarah Miller", 
-    status: "Completed", 
-    priority: "Urgent",
-    date: "2026-05-10 11:00"
-  }
-];
-
 export default function LaboratoryPage() {
   const [filter, setFilter] = useState("All");
+
+  const { data: labData } = useQuery({ queryKey: ["lab-orders"], queryFn: () => fetchLabOrders(1) });
+  const labRequests = (labData?.data ?? []).map(toUiLabRequest);
 
   const filteredRequests = labRequests.filter(req => filter === "All" || req.status === filter);
 

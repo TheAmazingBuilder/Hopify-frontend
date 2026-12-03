@@ -1,3 +1,5 @@
+"use client";
+
 import { 
   User, 
   Mail, 
@@ -7,8 +9,21 @@ import {
   Key,
   Camera
 } from "lucide-react"
+import { useQuery } from "@tanstack/react-query"
+import { apiClientFetch } from "@/lib/api/client"
+import type { ApiUser } from "@/lib/api/types"
 
 export default function ProfilePage() {
+  const { data: meData } = useQuery({
+    queryKey: ["me"],
+    queryFn: () => apiClientFetch<{ user: ApiUser }>("/auth/me"),
+  });
+  const me = meData?.user;
+  const initials = me?.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase() ?? "--";
+  const memberSince = me?.created_at
+    ? new Date(me.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })
+    : "-";
+
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Header */}
@@ -25,7 +40,7 @@ export default function ProfilePage() {
         <div className="h-32 bg-gradient-to-r from-teal-600 to-cyan-600 relative">
           <div className="absolute -bottom-12 left-6">
             <div className="w-24 h-24 rounded-2xl bg-white dark:bg-slate-800 border-4 border-white dark:border-slate-900 shadow-lg flex items-center justify-center text-3xl font-extrabold text-teal-700 dark:text-teal-400 relative group">
-              BC
+              {initials}
               <div className="absolute inset-0 bg-black/40 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
                 <Camera className="w-6 h-6 text-white" />
               </div>
@@ -33,8 +48,8 @@ export default function ProfilePage() {
           </div>
         </div>
         <div className="pt-16 px-6 pb-6">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">Dr. @theblockchaincoders</h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Clinic Administrator • Member since Jan 2026</p>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">{me?.name ?? "-"}</h2>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">{me?.roles[0] ?? "User"} • Member since {memberSince}</p>
           <div className="flex flex-wrap gap-2 mt-4">
             <span className="px-3 py-1 bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-400 rounded-full text-xs font-semibold border border-teal-100 dark:border-teal-500/20">Admin</span>
             <span className="px-3 py-1 bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 rounded-full text-xs font-semibold border border-blue-100 dark:border-blue-500/20">Pro Plan</span>
@@ -68,7 +83,7 @@ export default function ProfilePage() {
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-slate-400" /> Email</span>
               </label>
-              <input defaultValue="admin@medbook-ai.com" className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-900 outline-none transition-all dark:text-slate-200" />
+              <input defaultValue={me?.email ?? ""} key={me?.email ?? "email"} className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-900 outline-none transition-all dark:text-slate-200" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">

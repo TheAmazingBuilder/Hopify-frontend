@@ -8,20 +8,30 @@ import {
   BarChart3, PieChart
 } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchInvoices, type ApiInvoice } from "@/lib/api/billing";
+
+function toUiInvoice(inv: ApiInvoice) {
+  const overdue = inv.status !== "paid" && inv.due_date ? new Date(inv.due_date).getTime() < Date.now() : false;
+  return {
+    id: inv.uuid,
+    number: inv.invoice_number,
+    patient: inv.patient ? `${inv.patient.fname} ${inv.patient.lname}`.trim() : "Unknown patient",
+    date: new Date(inv.issued_at ?? inv.created_at).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }),
+    amount: Number(inv.total_amount),
+    status: inv.status === "paid" ? "Paid" : overdue ? "Overdue" : "Pending",
+    service: inv.type,
+  };
+}
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import CreateInvoiceModal from "@/components/modals/create-invoice-modal";
 import PaymentModal from "@/components/modals/payment-modal";
 
-const invoices = [
-  { id: "INV-2024-001", patient: "Md Tajuddin", date: "May 02, 2024", amount: 150.00, status: "Paid", service: "General Consultation" },
-  { id: "INV-2024-002", patient: "Sarah Miller", date: "May 03, 2024", amount: 2450.00, status: "Pending", service: "Cardiac Surgery" },
-  { id: "INV-2024-003", patient: "Asif Khan", date: "May 04, 2024", amount: 85.00, status: "Overdue", service: "Lab Test" },
-  { id: "INV-2024-004", patient: "Elena Rodriguez", date: "May 05, 2024", amount: 120.00, status: "Paid", service: "Pediatric Checkup" },
-];
-
 export default function BillingPage() {
   const [filter, setFilter] = useState("All");
+  const { data: invoicesData } = useQuery({ queryKey: ["invoices"], queryFn: () => fetchInvoices(1) });
+  const invoices = (invoicesData?.data ?? []).map(toUiInvoice);
   const [paymentModal, setPaymentModal] = useState({ open: false, id: "", amount: 0 });
 
   return (
@@ -134,7 +144,7 @@ export default function BillingPage() {
                 <tr key={inv.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors group">
                   <td className="px-8 py-6">
                     <Link href={`/app/billing/${inv.id}`} className="font-black text-teal-600 hover:underline text-sm">
-                      {inv.id}
+                      {inv.number}
                     </Link>
                     <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">{inv.date}</p>
                   </td>
