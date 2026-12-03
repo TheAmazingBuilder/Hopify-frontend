@@ -18,18 +18,39 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { fetchAppointmentsToday } from "@/lib/api/dashboard";
+import type { TodayAppointment } from "@/lib/api/types";
 
-const sampleAppointments = [
-  { id: 1, patient: "Sarah Miller", time: "09:30 AM", doctor: "Dr. Tajuddin", type: "Cardiology", room: "S-102", status: "Arrived", waitTime: 12 },
-  { id: 2, patient: "John Davis", time: "10:00 AM", doctor: "Dr. Sarah", type: "General Consult", room: "S-105", status: "Confirmed", waitTime: 0 },
-  { id: 3, patient: "Emily Wilson", time: "10:15 AM", doctor: "Dr. Tajuddin", type: "Lab Test", room: "L-01", status: "In Progress", waitTime: 5 },
-  { id: 4, patient: "Michael Brown", time: "10:30 AM", doctor: "Dr. Robert", type: "Surgery", room: "Op-A", status: "Delayed", waitTime: 35 },
-  { id: 5, patient: "Linda G.", time: "11:15 AM", doctor: "Dr. Sarah", type: "Pediatrics", room: "P-04", status: "Scheduled", waitTime: 0 },
-];
+function toUiAppointment(apt: TodayAppointment, index: number) {
+  const statusMap: Record<string, string> = {
+    pending: "Scheduled",
+    confirmed: "Confirmed",
+    in_progress: "In Progress",
+    completed: "Completed",
+    cancelled: "Cancelled",
+    no_show: "Delayed",
+  };
+  return {
+    id: index + 1,
+    patient: apt.patient?.name ?? "Unknown patient",
+    time: new Date(apt.start_time).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }),
+    doctor: apt.doctor?.name ?? "-",
+    type: apt.type ?? "Consultation",
+    room: "-",
+    status: statusMap[apt.status] ?? apt.status,
+    waitTime: 0,
+  };
+}
 
 export default function AppointmentsZone() {
   const [view, setView] = useState<"list" | "timeline">("list");
-  const [appointments] = useState(sampleAppointments);
+  const { data } = useQuery({
+    queryKey: ["dashboard", "appointments-today"],
+    queryFn: fetchAppointmentsToday,
+    refetchInterval: 60_000,
+  });
+  const appointments = (data?.data.appointments ?? []).map(toUiAppointment);
 
   const getStatusColor = (status: string) => {
     switch (status) {

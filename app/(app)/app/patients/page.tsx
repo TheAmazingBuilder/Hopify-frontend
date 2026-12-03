@@ -14,64 +14,45 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { fetchPatients } from "@/lib/api/patients"
+import type { ApiPatient } from "@/lib/api/types"
 import Link from "next/link"
 
-const patients = [
-  {
-    id: "PAT-0012",
-    name: "Md Tajuddin",
-    avatar: "MT",
-    email: "tajuddin@example.com",
-    phone: "+880 1711-223344",
-    lastVisit: "Apr 15, 2026",
-    nextAppointment: "Apr 26, 2026",
-    status: "active",
-  },
-  {
-    id: "PAT-0045",
-    name: "Shakib Hasan",
-    avatar: "SH",
-    email: "shakib.h@example.com",
-    phone: "+880 1822-334455",
-    lastVisit: "Mar 10, 2026",
-    nextAppointment: "Apr 26, 2026",
-    status: "active",
-  },
-  {
-    id: "PAT-0089",
-    name: "Asif Khan",
-    avatar: "AK",
-    email: "asif.k@example.com",
-    phone: "+880 1933-445566",
-    lastVisit: "Jan 05, 2026",
-    nextAppointment: "Apr 27, 2026",
-    status: "active",
-  },
-  {
-    id: "PAT-0102",
-    name: "Rakib Ahmed",
-    avatar: "RA",
-    email: "rakib99@example.com",
-    phone: "+880 1644-556677",
-    lastVisit: "Dec 12, 2025",
-    nextAppointment: "Apr 27, 2026",
-    status: "inactive",
-  },
-  {
-    id: "PAT-0156",
-    name: "Hasan Mahmud",
-    avatar: "HM",
-    email: "hasan.m@example.com",
-    phone: "+880 1555-667788",
-    lastVisit: "Feb 20, 2026",
+interface UiPatient {
+  id: string;
+  name: string;
+  avatar: string;
+  email: string;
+  phone: string;
+  lastVisit: string;
+  nextAppointment: string;
+  status: string;
+}
+
+function toUiPatient(patient: ApiPatient): UiPatient {
+  const name = `${patient.fname} ${patient.lname}`.trim();
+  return {
+    id: patient.uuid,
+    name,
+    avatar: name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase(),
+    email: patient.email ?? "-",
+    phone: patient.phone ?? "-",
+    lastVisit: patient.created_at ? new Date(patient.created_at).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "-",
     nextAppointment: "Unscheduled",
-    status: "active",
-  },
-];
+    status: patient.status ?? "active",
+  };
+}
 
 export default function PatientsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
+
+  const { data: patientsData } = useQuery({
+    queryKey: ["patients"],
+    queryFn: () => fetchPatients(1),
+  });
+  const patients: UiPatient[] = (patientsData?.data ?? []).map(toUiPatient);
 
   const filteredPatients = patients.filter((p) => {
     const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 

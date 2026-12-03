@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { 
-  Search, Users, Calendar, Activity, 
+import {
+  Search, Users, Calendar, Activity,
   FileText, Command, X, ArrowRight,
-  Stethoscope, Pill, FlaskConical
+  Stethoscope, Pill, FlaskConical, AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
