@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createTariff } from "@/lib/api/billing";
 import {
   Dialog,
   DialogContent,
@@ -23,13 +25,28 @@ export default function AddServiceModal() {
     description: "",
   });
 
+  const queryClient = useQueryClient();
+  const createMutation = useMutation({
+    mutationFn: () =>
+      createTariff({
+        name: form.name,
+        type: form.category.toLowerCase(),
+        amount: form.price ? parseFloat(form.price) : undefined,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tariffs"] });
+      toast.success(`Service added!`, {
+        description: `"${form.name}" is now available for booking.`,
+      });
+      setForm({ name: "", category: "General", duration: "", price: "", description: "" });
+      setOpen(false);
+    },
+    onError: () => toast.error("Could not add the service. Please check the form."),
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(`Service added!`, {
-      description: `"${form.name}" is now available for booking.`,
-    });
-    setForm({ name: "", category: "General", duration: "", price: "", description: "" });
-    setOpen(false);
+    createMutation.mutate();
   };
 
   return (

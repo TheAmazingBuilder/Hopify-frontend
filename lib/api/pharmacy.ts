@@ -38,3 +38,17 @@ export function fetchInventory(page = 1): Promise<Paginated<ApiInventoryItem>> {
 export function fetchPrescriptions(page = 1): Promise<Paginated<ApiPrescription>> {
   return apiClientFetch(`/prescriptions?page=${page}&per_page=10`);
 }
+
+export function createMedicationTransaction(payload: {
+  medication_uuid: string;
+  type: "in" | "out" | "adjustment" | "return" | "expired";
+  quantity: number;
+  reference_type?: string;
+  notes?: string;
+  created_by_uuid: string;
+}): Promise<unknown> {
+  return apiClientFetch(`/medication-transactions`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

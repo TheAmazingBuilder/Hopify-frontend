@@ -1,6 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchMedications } from "@/lib/api/clinical-consultation";
+import { createMedicationTransaction } from "@/lib/api/pharmacy";
+import { apiClientFetch } from "@/lib/api/client";
+import type { ApiUser } from "@/lib/api/types";
 import {
   Dialog,
   DialogContent,
@@ -15,18 +20,68 @@ import { ShoppingCart, Pill, User, CreditCard, Scan, Plus, Minus } from "lucide-
 
 export default function SaleModal() {
   const [open, setOpen] = useState(false);
-  const [cart, setCart] = useState<{ id: string; name: string; qty: number; price: number }[]>([
-    { id: "MED-001", name: "Amoxicillin", qty: 2, price: 12.50 },
-  ]);
+  const [cart, setCart] = useState<{ id: string; name: string; qty: number; price: number }[]>([]);
+  const [selectedMedication, setSelectedMedication] = useState("");
+  const queryClient = useQueryClient();
+  const { data: medicationsData } = useQuery({ queryKey: ["medications"], queryFn: fetchMedications, enabled: open });
+  const { data: meData } = useQuery({ queryKey: ["me"], queryFn: () => apiClientFetch<{ user: ApiUser }>("/auth/me"), enabled: open });
+  const medications = medicationsData?.data ?? [];
 
   const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
 
+  const addToCart = () => {
+    const med = medications.find((m) => m.uuid === selectedMedication);
+    if (!med) return;
+    setCart((prev) => {
+      const existing = prev.find((item) => item.id === med.uuid);
+      if (existing) {
+        return prev.map((item) => (item.id === med.uuid ? { ...item, qty: item.qty + 1 } : item));
+      }
+      return [...prev, { id: med.uuid, name: med.name, qty: 1, price: 0 }];
+    });
+    setSelectedMedication("");
+  };
+
+  const changeQty = (id: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) => (item.id === id ? { ...item, qty: item.qty + delta } : item))
+        .filter((item) => item.qty > 0)
+    );
+  };
+
+  const saleMutation = useMutation({
+    mutationFn: async () => {
+      for (const item of cart) {
+        await createMedicationTransaction({
+          medication_uuid: item.id,
+          type: "out",
+          quantity: item.qty,
+          reference_type: "sale",
+          notes: "Pharmacy point of sale",
+          created_by_uuid: meData?.user.uuid ?? "",
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success(`Sale Processed!`, {
+        description: `Inventory updated for ${cart.length} item(s).`,
+      });
+      setCart([]);
+      setOpen(false);
+    },
+    onError: () => toast.error("Sale failed. Please try again."),
+  });
+
   const handleProcess = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(`Sale Processed!`, {
-      description: `Total $${total.toFixed(2)} charged. Inventory updated.`,
-    });
-    setOpen(false);
+    if (cart.length === 0) {
+      toast.error("Add at least one medication to the cart.");
+      return;
+    }
+    saleMutation.mutate();
   };
 
   return (
@@ -48,14 +103,19 @@ export default function SaleModal() {
         </DialogHeader>
 
         <div className="mt-4 space-y-6">
-           {/* Patient Search & Scan */}
+           {/* Medication picker */}
            <div className="flex gap-3">
               <div className="flex-1 relative">
-                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                 <input placeholder="Search Patient or Order ID..." className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:border-teal-500 transition-all" />
+                 <Pill className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                 <select value={selectedMedication} onChange={(e) => setSelectedMedication(e.target.value)} className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:border-teal-500 transition-all">
+                    <option value="">Select medication</option>
+                    {medications.map((med) => (
+                      <option key={med.uuid} value={med.uuid}>{med.name}</option>
+                    ))}
+                 </select>
               </div>
-              <button className="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest">
-                 <Scan className="w-4 h-4" /> Scan Barcode
+              <button type="button" onClick={addToCart} className="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest">
+                 <Plus className="w-4 h-4" /> Add
               </button>
            </div>
 
@@ -74,9 +134,9 @@ export default function SaleModal() {
                       </div>
                    </div>
                    <div className="flex items-center gap-3">
-                      <button className="p-1.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 hover:text-rose-600 transition-colors"><Minus className="w-3.5 h-3.5" /></button>
+                      <button type="button" onClick={() => changeQty(item.id, -1)} className="p-1.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 hover:text-rose-600 transition-colors"><Minus className="w-3.5 h-3.5" /></button>
                       <span className="text-sm font-black w-6 text-center">{item.qty}</span>
-                      <button className="p-1.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 hover:text-teal-600 transition-colors"><Plus className="w-3.5 h-3.5" /></button>
+                      <button type="button" onClick={() => changeQty(item.id, 1)} className="p-1.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 hover:text-teal-600 transition-colors"><Plus className="w-3.5 h-3.5" /></button>
                    </div>
                 </div>
               ))}
@@ -92,7 +152,7 @@ export default function SaleModal() {
                  <span className="text-sm font-black uppercase tracking-widest text-teal-400">Total Amount</span>
                  <span className="text-2xl font-black">${total.toFixed(2)}</span>
               </div>
-              <button onClick={handleProcess} className="w-full py-4 bg-teal-600 hover:bg-teal-700 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all shadow-xl shadow-teal-500/20">
+              <button onClick={handleProcess} disabled={saleMutation.isPending} className="w-full py-4 bg-teal-600 hover:bg-teal-700 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all shadow-xl shadow-teal-500/20 disabled:opacity-50">
                  Complete Payment
               </button>
            </div>

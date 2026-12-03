@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { recordPayment } from "@/lib/api/billing";
+import { apiClientFetch } from "@/lib/api/client";
+import type { ApiUser } from "@/lib/api/types";
 import {
   Dialog,
   DialogContent,
@@ -34,12 +38,30 @@ export default function PaymentModal({ open, onOpenChange, invoiceId, amount }: 
   const [partial, setPartial] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState(amount);
 
+  const queryClient = useQueryClient();
+  const { data: meData } = useQuery({ queryKey: ["me"], queryFn: () => apiClientFetch<{ user: ApiUser }>("/auth/me"), enabled: open });
+
+  const paymentMutation = useMutation({
+    mutationFn: () =>
+      recordPayment(invoiceId, {
+        received_by_uuid: meData?.user.uuid ?? "",
+        amount: Number(paymentAmount),
+        method: method === "mobile" || method === "stripe" || method === "paypal" ? "online" : method,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["invoices"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success(`Payment Successful!`, {
+        description: `$${paymentAmount} paid via ${method.toUpperCase()} for Invoice ${invoiceId}.`,
+      });
+      onOpenChange(false);
+    },
+    onError: () => toast.error("Payment failed. Please try again."),
+  });
+
   const handlePayment = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(`Payment Successful!`, {
-      description: `$${paymentAmount} paid via ${method.toUpperCase()} for Invoice ${invoiceId}.`,
-    });
-    onOpenChange(false);
+    paymentMutation.mutate();
   };
 
   const paymentMethods = [

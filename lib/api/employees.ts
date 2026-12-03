@@ -39,3 +39,18 @@ export function fetchDoctors(): Promise<Paginated<ApiEmployee>> {
 export function fetchLeaveRequests(): Promise<Paginated<ApiLeaveRequest>> {
   return apiClientFetch("/leave-requests?per_page=20");
 }
+
+export function createEmployee(payload: {
+  fname: string;
+  lname: string;
+  role_type: string;
+  specialization?: string;
+  license_number?: string;
+  phone?: string;
+  email?: string;
+}): Promise<{ data: ApiEmployee }> {
+  return apiClientFetch(`/employees`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

@@ -33,3 +33,42 @@ export interface ApiInvoiceDetail extends ApiInvoice {
 export function fetchInvoice(uuid: string): Promise<{ data: ApiInvoiceDetail }> {
   return apiClientFetch(`/invoices/${uuid}`);
 }
+
+export interface CreateInvoiceItem {
+  description: string;
+  unit_price: number;
+  quantity?: number;
+}
+
+export function createInvoice(payload: {
+  patient_uuid: string;
+  type: string;
+  created_by_uuid: string;
+  items: CreateInvoiceItem[];
+}): Promise<{ data: ApiInvoice }> {
+  return apiClientFetch(`/invoices`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function recordPayment(
+  invoiceUuid: string,
+  payload: { received_by_uuid: string; amount: number; method: string }
+): Promise<unknown> {
+  return apiClientFetch(`/invoices/${invoiceUuid}/payments`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function createTariff(payload: {
+  name: string;
+  type: string;
+  amount?: number;
+}): Promise<unknown> {
+  return apiClientFetch(`/tariffs`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
