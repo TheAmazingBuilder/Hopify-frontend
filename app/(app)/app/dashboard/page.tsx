@@ -26,7 +26,7 @@ export default function DashboardPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-4 sm:px-0">
         <div className="space-y-1">
           <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Welcome back, Dr. Tajuddin</h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium text-sm">Here's what's happening in your hospital today.</p>
+          <p className="text-slate-500 dark:text-slate-400 font-medium text-sm">Here&apos;s what&apos;s happening in your hospital today.</p>
         </div>
 
         {/* QUICK ACTIONS BAR */}

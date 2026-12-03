@@ -104,7 +104,7 @@ export default function PaymentModal({ open, onOpenChange, invoiceId, amount }: 
                    <button
                      key={m.id}
                      type="button"
-                     onClick={() => setMethod(m.id as any)}
+                     onClick={() => setMethod(m.id as typeof method)}
                      className={cn(
                        "flex flex-col items-center gap-3 p-4 rounded-2xl border transition-all",
                        method === m.id 

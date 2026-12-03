@@ -23,20 +23,39 @@ import LanguageSwitcher from "@/components/language-switcher";
 import SearchModal from "@/components/search-modal";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { useQuery } from "@tanstack/react-query";
+import { apiClientFetch } from "@/lib/api/client";
+import { fetchFeed } from "@/lib/api/dashboard";
+import type { ApiUser } from "@/lib/api/types";
 
-const sampleNotifications = [
-  { id: 1, title: "New appointment booked", desc: "Md Tajuddin — Tomorrow at 9:30 AM", time: "2m ago", icon: CalendarPlus, read: false, color: "text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-500/10" },
-  { id: 2, title: "Patient registered", desc: "Nadia Rahman joined the clinic", time: "18m ago", icon: UserPlus, read: false, color: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10" },
-  { id: 3, title: "Invoice overdue", desc: "INV-2026-092 — Rakib Ahmed ($300)", time: "1h ago", icon: AlertCircle, read: true, color: "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10" },
-  { id: 4, title: "Payment received", desc: "INV-2026-089 — $150.00", time: "3h ago", icon: CreditCard, read: true, color: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10" },
-];
+const FEED_ICONS: Record<string, { icon: typeof Activity; color: string; title: string }> = {
+  created: { icon: UserPlus, color: "text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-500/10", title: "Record created" },
+  updated: { icon: Activity, color: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10", title: "Record updated" },
+  deleted: { icon: AlertCircle, color: "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10", title: "Record deleted" },
+};
 
 export default function Topbar() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [notifications, setNotifications] = useState(sampleNotifications);
+  const { data: meData } = useQuery({ queryKey: ["me"], queryFn: () => apiClientFetch<{ user: ApiUser }>("/auth/me") });
+  const { data: feedData } = useQuery({ queryKey: ["dashboard", "feed"], queryFn: fetchFeed, refetchInterval: 60_000 });
+  const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const notifications = (feedData?.data ?? []).slice(0, 8).map((entry) => {
+    const meta = FEED_ICONS[entry.action] ?? { icon: Activity, color: "text-slate-600 bg-slate-50 dark:bg-slate-500/10", title: entry.action };
+    return {
+      id: entry.uuid,
+      title: meta.title,
+      desc: `${entry.model_type?.split("\\").pop() ?? "Record"} ${entry.model_uuid ? entry.model_uuid.slice(0, 8) : ""}`.trim(),
+      time: entry.created_at ? format(new Date(entry.created_at), "HH:mm") : "",
+      icon: meta.icon,
+      read: readIds.has(entry.uuid),
+      color: meta.color,
+    };
+  });
+  const me = meData?.user;
+  const initials = me?.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase() ?? "--";
   const [currentTime, setCurrentTime] = useState(new Date());
   const [period, setPeriod] = useState("Today");
 
@@ -59,7 +78,7 @@ export default function Topbar() {
     return () => document.removeEventListener("keydown", down);
   }, []);
 
-  const markAllRead = () => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  const markAllRead = () => setReadIds(new Set(notifications.map((n) => n.id)));
 
   return (
     <header className="h-20 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl flex items-center justify-between px-8 shrink-0 transition-all relative z-30">
@@ -173,11 +192,11 @@ export default function Topbar() {
         {/* Profile */}
         <div className="flex items-center gap-4 pl-4 border-l border-slate-100 dark:border-slate-800 group cursor-pointer">
           <div className="text-right hidden sm:block">
-            <p className="text-xs font-black text-slate-900 dark:text-white leading-none">Dr. Tajuddin</p>
-            <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mt-1.5">Chief Surgeon</p>
+            <p className="text-xs font-black text-slate-900 dark:text-white leading-none">{me?.name ?? "-"}</p>
+            <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mt-1.5">{me?.roles[0] ?? "User"}</p>
           </div>
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center text-white font-black border-2 border-white dark:border-slate-800 shadow-xl shadow-teal-500/20 group-hover:scale-110 transition-transform">
-            DT
+            {initials}
           </div>
         </div>
       </div>

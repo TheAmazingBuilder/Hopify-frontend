@@ -4,48 +4,28 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchAppointments } from "@/lib/api/appointments";
 import "./calendar.css";
 import { Video, AlertTriangle, Clock } from "lucide-react";
 
 export default function FullCalendarWrapper() {
-  const [events, setEvents] = useState([
-    {
-      id: "1",
-      title: "Md Tajuddin",
-      start: "2026-05-11T09:30:00",
-      end: "2026-05-11T10:00:00",
-      extendedProps: { type: "consultation", room: "Room 101" },
-    },
-    {
-      id: "2",
-      title: "Sophie Laurent",
-      start: "2026-05-11T10:30:00",
-      end: "2026-05-11T11:00:00",
-      extendedProps: { type: "video", room: "Telehealth Hub" },
-    },
-    {
-      id: "3",
-      title: "Marc Aubert",
-      start: "2026-05-11T14:00:00",
-      end: "2026-05-11T15:00:00",
-      extendedProps: { type: "urgent", room: "Room 205 (OR)" },
-    },
-    {
-      id: "4",
-      title: "Julie Martin",
-      start: "2026-05-12T11:00:00",
-      end: "2026-05-12T11:30:00",
-      extendedProps: { type: "consultation", room: "Room 102" },
-    }
-  ]);
+  const { data } = useQuery({ queryKey: ["appointments", "calendar"], queryFn: () => fetchAppointments(1) });
+  const events = (data?.data ?? []).map((apt) => ({
+    id: apt.uuid,
+    title: apt.patient ? `${apt.patient.fname} ${apt.patient.lname}`.trim() : "Appointment",
+    start: apt.start_time,
+    end: apt.end_time,
+    extendedProps: { type: apt.type === "video" ? "video" : "consultation", room: "-" },
+  }));
+;
 
   return (
     <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden p-6 transition-colors">
       <FullCalendar
         plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
         initialView="timeGridWeek"
-        initialDate="2026-05-11"
+        initialDate={new Date().toISOString().slice(0, 10)}
         headerToolbar={{
           left: "prev,next today",
           center: "title",

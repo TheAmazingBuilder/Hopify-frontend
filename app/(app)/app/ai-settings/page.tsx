@@ -123,7 +123,7 @@ export default function AISettingsPage() {
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
         <div className="p-5 border-b border-slate-200 dark:border-slate-800">
           <h2 className="font-bold text-lg text-slate-800 dark:text-slate-100">System Prompt</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Customize the AI's base instructions and personality.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Customize the AI&apos;s base instructions and personality.</p>
         </div>
         <div className="p-5">
           <textarea

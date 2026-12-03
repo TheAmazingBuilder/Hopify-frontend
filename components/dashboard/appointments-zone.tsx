@@ -99,7 +99,7 @@ export default function AppointmentsZone() {
 
         <div className="space-y-2">
            <div className="flex justify-between text-[8px] font-black uppercase tracking-[0.2em] text-slate-400">
-              <span>Today's Progress</span>
+              <span>Today&apos;s Progress</span>
               <span className="text-teal-600">65% Completed</span>
            </div>
            <div className="h-1 w-full bg-white dark:bg-slate-800 rounded-full overflow-hidden">

@@ -15,6 +15,7 @@ import {
   TrendingDown,
   AlertCircle
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
@@ -28,7 +29,7 @@ interface KPICardProps {
     isUp: boolean;
     label: string;
   };
-  icon: any;
+  icon: LucideIcon;
   color: string;
   alert?: {
     message: string;
