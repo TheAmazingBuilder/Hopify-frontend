@@ -7,9 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "db:generate": "supabase gen types typescript --local > types/supabase.ts",
-    "db:migrate": "supabase db push",
-    "seed": "tsx scripts/seed.ts",
     "clear": "rm -rf node_modules package-lock.json .next"
   },
   "dependencies": {

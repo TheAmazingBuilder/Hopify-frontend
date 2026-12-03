@@ -11,9 +11,12 @@ import {
 import { toast } from "sonner";
 import { UserPlus, Heart, Shield, PhoneCall, FileText, User } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { createPatient } from "@/actions/patients";
+import { createPatient } from "@/lib/api/patients";
+import { ApiError } from "@/lib/api/client";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function AddPatientModal() {
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState({
@@ -36,11 +39,21 @@ export default function AddPatientModal() {
     setIsSubmitting(true);
     
     try {
-      const result = await createPatient(form);
-      if (result.success) {
+      const [fname, ...rest] = form.name.trim().split(/\s+/);
+      const result = await createPatient({
+        fname: fname ?? "",
+        lname: rest.join(" ") || "-",
+        dob: form.dob,
+        gender: form.gender,
+        blood_type: form.bloodGroup || undefined,
+        email: form.email || undefined,
+        phone: form.phone || undefined,
+      });
+      if (result.data) {
         toast.success(`Patient added successfully!`, {
-          description: `${form.name} has been assigned ID: ${result.id}`,
+          description: `${form.name} has been assigned ID: ${result.data.mrn}`,
         });
+        queryClient.invalidateQueries({ queryKey: ["patients"] });
         setForm({ 
           name: "", email: "", phone: "", dob: "", gender: "male", 
           bloodGroup: "", insurance: "", emergencyName: "", emergencyPhone: "",
@@ -49,7 +62,7 @@ export default function AddPatientModal() {
         setOpen(false);
       }
     } catch (error) {
-      toast.error("Failed to add patient. Please try again.");
+      toast.error(error instanceof ApiError ? error.message : "Failed to add patient. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
