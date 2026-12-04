@@ -16,16 +16,25 @@ import {
   ArrowRight
 } from "lucide-react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+import { apiClientFetch } from "@/lib/api/client";
+import type { ApiUser } from "@/lib/api/types";
 
 export default function DashboardPage() {
+  const { data: meData } = useQuery({
+    queryKey: ["me"],
+    queryFn: () => apiClientFetch<{ user: ApiUser }>("/auth/me"),
+  });
+  const firstName = meData?.user.name.split(" ")[0] ?? null;
+
   return (
     <div className="space-y-12 pb-20 max-w-[1600px] mx-auto">
       
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-4 sm:px-0">
         <div className="space-y-1">
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Welcome back, Dr. Tajuddin</h1>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Welcome back{firstName ? `, ${firstName}` : ""}</h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium text-sm">Here&apos;s what&apos;s happening in your hospital today.</p>
         </div>
 

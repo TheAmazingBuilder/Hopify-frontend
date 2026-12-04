@@ -5,5 +5,5 @@
     <rect x="79" y="214" width="212" height="84" rx="16" fill="#FFFFFF"/>
     <polyline points="291,256 322,256 340,204 364,308 386,256 470,256" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="212" y="128" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif" font-size="96" font-weight="800" letter-spacing="-2" fill="#0F172A">Hopify</text>
+  <text x="212" y="128" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif" font-size="96" font-weight="800" letter-spacing="-2" fill="#0F172A">Hopify<tspan fill="#0B5A66">.</tspan></text>
 </svg>

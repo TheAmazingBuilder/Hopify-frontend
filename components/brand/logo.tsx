@@ -32,7 +32,7 @@ export function Logo({ className }: { className?: string }) {
     <span className={cn("inline-flex items-center gap-3", className)}>
       <LogoMark />
       <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-        Hopify
+        Hopify<span className="text-[#0B5A66] dark:text-teal-400">.</span>
       </span>
     </span>
   );

@@ -224,7 +224,7 @@ function LogoMark() {
     <span className="flex items-center gap-2.5">
       <BrandLogoMark className="h-9 w-9" />
       <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-        Hopify
+        Hopify<span className="text-[#0B5A66] dark:text-teal-400">.</span>
       </span>
     </span>
   );
@@ -236,14 +236,47 @@ const focusRing =
 function SectionHeading({ title, sub }: { title: string; sub?: string }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+      <h2 className="text-balance text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
         {title}
       </h2>
       {sub ? (
-        <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="mt-4 text-pretty text-base leading-relaxed text-slate-600 dark:text-slate-400">
           {sub}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+function BrowserFrame({
+  src,
+  alt,
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  priority?: boolean;
+}) {
+  return (
+    <div className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_48px_-16px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/5 dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)] dark:ring-white/5">
+      <div
+        className="flex h-10 items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-4 dark:border-slate-800 dark:bg-slate-800/60"
+        aria-hidden="true"
+      >
+        <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+        <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+        <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+      </div>
+      <div className="overflow-hidden">
+        <Image
+          src={src}
+          alt={alt}
+          width={1925}
+          height={965}
+          priority={priority}
+          className="h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+        />
+      </div>
     </div>
   );
 }
@@ -267,7 +300,19 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-white text-slate-900 antialiased selection:bg-[#0B5A66]/15 selection:text-[#083F49] dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-teal-400/20 dark:selection:text-teal-100">
+      <style>{`
+        @keyframes hopify-rise {
+          from { opacity: 0; transform: translateY(14px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .hopify-rise {
+          animation: hopify-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hopify-rise { animation: none; }
+        }
+      `}</style>
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -281,7 +326,7 @@ export default function LandingPage() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "rounded-md text-sm font-semibold text-slate-600 transition-colors hover:text-[#0B5A66] dark:text-slate-300 dark:hover:text-teal-300",
+                  "relative rounded-md py-1 text-sm font-semibold text-slate-600 transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:rounded-full after:bg-[#0B5A66] after:transition-all after:duration-300 hover:text-[#0B5A66] hover:after:w-full dark:text-slate-300 dark:after:bg-teal-300 dark:hover:text-teal-300",
                   focusRing
                 )}
               >
@@ -320,21 +365,21 @@ export default function LandingPage() {
               onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
               aria-label={t.nav.theme}
               className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800",
+                "flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800",
                 focusRing
               )}
             >
               {resolvedTheme === "dark" ? (
-                <Sun className="h-4.5 w-4.5" aria-hidden="true" />
+                <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
               ) : (
-                <Moon className="h-4.5 w-4.5" aria-hidden="true" />
+                <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
               )}
             </button>
 
             <Link
               href="/login"
               className={cn(
-                "hidden rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 sm:block",
+                "hidden h-10 items-center rounded-xl px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex",
                 focusRing
               )}
             >
@@ -343,7 +388,7 @@ export default function LandingPage() {
             <Link
               href="/signup"
               className={cn(
-                "hidden rounded-xl bg-[#0B5A66] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#094A54] active:translate-y-0 sm:block",
+                "hidden h-10 items-center rounded-xl bg-[#0B5A66] px-4 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#094A54] hover:shadow-md active:translate-y-0 sm:inline-flex",
                 focusRing
               )}
             >
@@ -356,7 +401,7 @@ export default function LandingPage() {
               aria-label={mobileOpen ? t.nav.close : t.nav.menu}
               aria-expanded={mobileOpen}
               className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200 lg:hidden",
+                "flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200 lg:hidden",
                 focusRing
               )}
             >
@@ -419,20 +464,29 @@ export default function LandingPage() {
         <section className="border-b border-slate-100 bg-[#F7FAFA] dark:border-slate-800 dark:bg-slate-900/40">
           <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pb-20 lg:pt-20">
             <div className="mx-auto max-w-3xl text-center">
-              <p className="text-sm font-bold uppercase tracking-widest text-[#0B5A66] dark:text-teal-300">
+              <p className="hopify-rise text-sm font-bold uppercase tracking-widest text-[#0B5A66] dark:text-teal-300">
                 {t.hero.eyebrow}
               </p>
-              <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+              <h1
+                className="hopify-rise mt-4 text-balance text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl"
+                style={{ animationDelay: "80ms" }}
+              >
                 {t.hero.title}
               </h1>
-              <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+              <p
+                className="hopify-rise mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-slate-600 dark:text-slate-400"
+                style={{ animationDelay: "160ms" }}
+              >
                 {t.hero.sub}
               </p>
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <div
+                className="hopify-rise mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
+                style={{ animationDelay: "240ms" }}
+              >
                 <Link
                   href="/signup"
                   className={cn(
-                    "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B5A66] px-6 py-3 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#094A54] active:translate-y-0 sm:w-auto",
+                    "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0B5A66] px-6 text-base font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#094A54] hover:shadow-md active:translate-y-0 sm:w-auto",
                     focusRing
                   )}
                 >
@@ -442,27 +496,26 @@ export default function LandingPage() {
                 <Link
                   href="/login"
                   className={cn(
-                    "inline-flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-800 transition-all hover:-translate-y-0.5 hover:border-slate-400 active:translate-y-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 sm:w-auto",
+                    "inline-flex h-12 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-base font-semibold text-slate-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-sm active:translate-y-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 sm:w-auto",
                     focusRing
                   )}
                 >
                   {t.hero.ctaSecondary}
                 </Link>
               </div>
-              <p className="mt-5 text-sm text-slate-500 dark:text-slate-400">{t.hero.note}</p>
+              <p
+                className="hopify-rise mt-5 text-sm text-slate-500 dark:text-slate-400"
+                style={{ animationDelay: "300ms" }}
+              >
+                {t.hero.note}
+              </p>
             </div>
 
-            <div className="mx-auto mt-12 max-w-5xl">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl shadow-slate-900/5 dark:border-slate-800">
-                <Image
-                  src="/screenshots/dashboard.png"
-                  alt={t.hero.alt}
-                  width={1925}
-                  height={965}
-                  priority
-                  className="h-auto w-full"
-                />
-              </div>
+            <div
+              className="hopify-rise mx-auto mt-12 max-w-5xl lg:mt-16"
+              style={{ animationDelay: "380ms" }}
+            >
+              <BrowserFrame src="/screenshots/dashboard.png" alt={t.hero.alt} priority />
             </div>
           </div>
         </section>
@@ -475,10 +528,10 @@ export default function LandingPage() {
               {t.modules.items.map((item) => (
                 <li
                   key={item.name}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-[#0B5A66]/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B5A66]/40 hover:shadow-[0_12px_24px_-12px_rgba(15,23,42,0.18)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0B5A66]/10 text-[#0B5A66] dark:bg-teal-400/10 dark:text-teal-300">
-                    <item.icon className="h-5.5 w-5.5" aria-hidden="true" />
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0B5A66]/10 text-[#0B5A66] ring-1 ring-inset ring-[#0B5A66]/10 dark:bg-teal-400/10 dark:text-teal-300 dark:ring-teal-400/10">
+                    <item.icon className="h-[22px] w-[22px]" aria-hidden="true" />
                   </span>
                   <h3 className="mt-4 text-base font-bold text-slate-900 dark:text-white">
                     {item.name}
@@ -493,10 +546,10 @@ export default function LandingPage() {
             {/* Patient record split */}
             <div className="mt-16 grid items-center gap-10 lg:mt-24 lg:grid-cols-2">
               <div>
-                <h3 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+                <h3 className="text-balance text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
                   {t.modules.splitTitle}
                 </h3>
-                <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-400">
+                <p className="mt-4 max-w-prose text-pretty leading-relaxed text-slate-600 dark:text-slate-400">
                   {t.modules.splitText}
                 </p>
                 <ul className="mt-6 space-y-3">
@@ -510,15 +563,7 @@ export default function LandingPage() {
                   ))}
                 </ul>
               </div>
-              <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-lg shadow-slate-900/5 dark:border-slate-800">
-                <Image
-                  src="/screenshots/patients.png"
-                  alt={t.modules.alt}
-                  width={1925}
-                  height={965}
-                  className="h-auto w-full"
-                />
-              </div>
+              <BrowserFrame src="/screenshots/patients.png" alt={t.modules.alt} />
             </div>
           </div>
         </section>
@@ -533,13 +578,13 @@ export default function LandingPage() {
             <ol className="mt-12 grid gap-8 md:grid-cols-3">
               {t.how.steps.map((step) => (
                 <li key={step.n} className="text-center md:text-left">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#0B5A66] text-lg font-extrabold text-white">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#0B5A66] text-lg font-extrabold text-white shadow-[0_8px_16px_-8px_rgba(11,90,102,0.6)] ring-4 ring-[#0B5A66]/10 dark:ring-teal-400/10">
                     {step.n}
                   </span>
-                  <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                  <h3 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">
                     {step.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  <p className="mx-auto mt-2 max-w-sm text-pretty text-sm leading-relaxed text-slate-600 dark:text-slate-400 md:mx-0">
                     {step.desc}
                   </p>
                 </li>
@@ -556,10 +601,10 @@ export default function LandingPage() {
               {t.security.items.map((item) => (
                 <li
                   key={item.title}
-                  className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-[#0B5A66]/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+                  className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B5A66]/40 hover:shadow-[0_12px_24px_-12px_rgba(15,23,42,0.18)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0B5A66]/10 text-[#0B5A66] dark:bg-teal-400/10 dark:text-teal-300">
-                    <item.icon className="h-5.5 w-5.5" aria-hidden="true" />
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0B5A66]/10 text-[#0B5A66] ring-1 ring-inset ring-[#0B5A66]/10 dark:bg-teal-400/10 dark:text-teal-300 dark:ring-teal-400/10">
+                    <item.icon className="h-[22px] w-[22px]" aria-hidden="true" />
                   </span>
                   <div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -594,7 +639,7 @@ export default function LandingPage() {
               <Link
                 href="/pricing"
                 className={cn(
-                  "mt-8 inline-flex items-center gap-2 rounded-xl bg-[#0B5A66] px-6 py-3 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#094A54] active:translate-y-0",
+                  "mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-[#0B5A66] px-6 text-base font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#094A54] hover:shadow-md active:translate-y-0",
                   focusRing
                 )}
               >
@@ -613,7 +658,7 @@ export default function LandingPage() {
               {t.faq.items.map((item) => (
                 <details
                   key={item.q}
-                  className="group rounded-2xl border border-slate-200 bg-white px-6 py-5 dark:border-slate-800 dark:bg-slate-900"
+                  className="group rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 hover:border-[#0B5A66]/40 open:border-[#0B5A66]/40 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
                 >
                   <summary
                     className={cn(
@@ -623,11 +668,11 @@ export default function LandingPage() {
                   >
                     {item.q}
                     <ChevronDown
-                      className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-open:rotate-180"
+                      className="h-5 w-5 shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  <p className="mt-3 max-w-prose text-pretty text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                     {item.a}
                   </p>
                 </details>
@@ -638,17 +683,17 @@ export default function LandingPage() {
 
         {/* Final CTA */}
         <section className="bg-[#0B5A66]">
-          <div className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <div className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-24">
+            <h2 className="text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               {t.final.title}
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-teal-50/90">
+            <p className="mx-auto mt-4 max-w-xl text-pretty text-base leading-relaxed text-teal-50/90">
               {t.final.sub}
             </p>
             <Link
               href="/signup"
               className={cn(
-                "mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-base font-semibold text-[#0B5A66] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-teal-50 active:translate-y-0",
+                "mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-[#0B5A66] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-50 hover:shadow-md active:translate-y-0",
                 focusRing
               )}
             >
@@ -679,7 +724,7 @@ export default function LandingPage() {
                     <Link
                       href={link.href}
                       className={cn(
-                        "rounded-md text-slate-600 transition-colors hover:text-[#0B5A66] dark:text-slate-400 dark:hover:text-teal-300",
+                        "relative rounded-md py-0.5 text-slate-600 transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-[#0B5A66] after:transition-all after:duration-300 hover:text-[#0B5A66] hover:after:w-full dark:text-slate-400 dark:after:bg-teal-300 dark:hover:text-teal-300",
                         focusRing
                       )}
                     >
@@ -698,7 +743,7 @@ export default function LandingPage() {
                   <Link
                     href="/login"
                     className={cn(
-                      "rounded-md text-slate-600 transition-colors hover:text-[#0B5A66] dark:text-slate-400 dark:hover:text-teal-300",
+                      "relative rounded-md py-0.5 text-slate-600 transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-[#0B5A66] after:transition-all after:duration-300 hover:text-[#0B5A66] hover:after:w-full dark:text-slate-400 dark:after:bg-teal-300 dark:hover:text-teal-300",
                       focusRing
                     )}
                   >
@@ -709,7 +754,7 @@ export default function LandingPage() {
                   <Link
                     href="/signup"
                     className={cn(
-                      "rounded-md text-slate-600 transition-colors hover:text-[#0B5A66] dark:text-slate-400 dark:hover:text-teal-300",
+                      "relative rounded-md py-0.5 text-slate-600 transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-[#0B5A66] after:transition-all after:duration-300 hover:text-[#0B5A66] hover:after:w-full dark:text-slate-400 dark:after:bg-teal-300 dark:hover:text-teal-300",
                       focusRing
                     )}
                   >
