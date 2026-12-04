@@ -1,7 +1,7 @@
 "use client";
 
-import { HeartPulse } from "lucide-react";
 import Link from "next/link";
+import { LogoMark } from "@/components/brand/logo";
 import Image from "next/image";
 
 export default function AuthLayout({
@@ -19,10 +19,8 @@ export default function AuthLayout({
           <div className="absolute bottom-[-10%] left-[-10%] w-96 h-96 bg-cyan-500 rounded-full blur-[100px]" />
         </div>
 
-        <Link href="/" className="flex items-center gap-2.5 relative z-10">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-teal-500/20">
-            <HeartPulse className="w-6 h-6 text-white" />
-          </div>
+        <Link href="/" className="flex items-center gap-2.5 relative z-10" aria-label="Hopify - accueil">
+          <LogoMark className="h-10 w-10" />
           <span className="text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">Hopify</span>
         </Link>
 
@@ -56,10 +54,8 @@ export default function AuthLayout({
       {/* Right Side: Form */}
       <div className="flex-1 flex flex-col justify-center px-6 py-12 lg:px-20 xl:px-32 relative">
         <div className="lg:hidden absolute top-8 left-8">
-           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center">
-              <HeartPulse className="w-5 h-5 text-white" />
-            </div>
+           <Link href="/" className="flex items-center gap-2.5" aria-label="Hopify - accueil">
+            <LogoMark className="h-8 w-8" />
             <span className="text-xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Hopify</span>
           </Link>
         </div>

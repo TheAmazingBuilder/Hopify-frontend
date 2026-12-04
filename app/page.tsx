@@ -2,613 +2,726 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { 
-  HeartPulse, Sparkles, BrainCircuit, Activity, 
-  Users, BarChart3, Pill, ArrowRight, ShieldCheck,
-  CheckCircle2, Globe, Moon, Sun, Menu, X, Play,
-  MessageSquare, Calendar, ChevronRight, Target,
-  Stethoscope, Clock, CreditCard, ChevronDown, MoreVertical,
-  Star, TrendingUp, Zap, UserPlus, FileText, CalendarPlus, Bot, Bell, Search,
-  AlertCircle, Shield, Award, Lock, HelpCircle, LayoutDashboard, Database, ClipboardList, Send,
-  Bed, Check, Mail, Facebook, Instagram, Twitter, Rocket, Settings, Cpu, Layers, Laptop, Smartphone,
-  Quote, Calculator, Minus, Plus
-} from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { LogoMark as BrandLogoMark } from "@/components/brand/logo";
+import { useState } from "react";
 import { useTheme } from "next-themes";
+import {
+  Users,
+  CalendarDays,
+  Stethoscope,
+  BedDouble,
+  Pill,
+  ReceiptText,
+  FlaskConical,
+  UserCog,
+  LayoutDashboard,
+  ShieldCheck,
+  Database,
+  KeyRound,
+  ScrollText,
+  ArrowRight,
+  Check,
+  Menu,
+  X,
+  Moon,
+  Sun,
+  ChevronDown,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/context/language-context";
 
-// DASHBOARD MOCKUP
-const DashboardMockup = () => (
-  <div className="w-full h-full bg-white dark:bg-slate-900 flex flex-col font-sans overflow-hidden">
-    <div className="h-14 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between px-6 shrink-0">
-      <div className="flex items-center gap-4">
-        <div className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center text-white">
-          <HeartPulse className="w-4 h-4" />
-        </div>
-        <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-slate-50 dark:bg-slate-800 rounded-full border border-slate-100 dark:border-slate-700">
-          <Search className="w-3 h-3 text-slate-400" />
-          <div className="h-2 w-24 bg-slate-200 dark:bg-slate-600 rounded-full" />
-        </div>
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800" />
-        <div className="w-6 h-6 rounded-full bg-teal-500" />
-      </div>
-    </div>
-    <div className="flex-1 flex overflow-hidden">
-      <div className="w-16 lg:w-48 border-r border-slate-100 dark:border-slate-800 p-3 space-y-6 shrink-0 text-left">
-        <div className="space-y-1">
-          {[
-            { icon: BarChart3, label: "Dashboard", active: true },
-            { icon: Users, label: "Patients" },
-            { icon: Stethoscope, label: "Doctors" },
-            { icon: Calendar, label: "Schedule" },
-          ].map((item, i) => (
-            <div key={i} className={cn(
-              "flex items-center gap-2 px-3 py-2 rounded-lg transition-all",
-              item.active ? "bg-teal-50 dark:bg-teal-500/10 text-teal-600" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-            )}>
-              <item.icon className="w-4 h-4" />
-              <span className="text-[10px] font-bold hidden lg:block">{item.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50 dark:bg-slate-950/20">
-        <div className="grid grid-cols-4 gap-4">
-           {[
-             { label: "Patients", val: "48", color: "text-teal-600", icon: Users },
-             { label: "Doctors", val: "14", color: "text-indigo-600", icon: Stethoscope },
-             { label: "Beds", val: "84%", color: "text-rose-600", icon: Bed },
-             { label: "Alerts", val: "03", color: "text-amber-600", icon: Activity },
-           ].map((s, i) => (
-             <div key={i} className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm space-y-2 text-left transition-all hover:border-teal-500/20">
-                <s.icon className={cn("w-4 h-4", s.color)} />
-                <h4 className="text-lg font-black text-slate-900 dark:text-white">{s.val}</h4>
-                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{s.label}</p>
-             </div>
-           ))}
-        </div>
-      </div>
-    </div>
-  </div>
-);
+/* ------------------------------------------------------------------ */
+/* Copy (FR / EN). French is the reference wording.                    */
+/* ------------------------------------------------------------------ */
 
-// ACTIVITY FEED MOCKUP
-const ActivityMockup = () => (
-  <div className="w-full h-full bg-slate-900 dark:bg-slate-950 p-6 flex flex-col font-sans overflow-hidden text-left border border-white/5 shadow-2xl">
-     <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-           <BrainCircuit className="w-5 h-5 text-teal-400" />
-           <h3 className="text-sm font-black text-white">Live AI Agents</h3>
-        </div>
-        <div className="flex items-center gap-1.5 px-2 py-0.5 bg-teal-400/10 border border-teal-400/20 rounded-full">
-           <span className="w-1 h-1 bg-teal-400 rounded-full animate-pulse" />
-           <span className="text-[8px] font-black text-teal-400 uppercase tracking-widest">Monitoring</span>
-        </div>
-     </div>
-     <div className="space-y-4">
-        {[
-          { patient: "Sarah Miller", msg: "Checking heart records...", status: "Analysis" },
-          { patient: "John Davis", msg: "Rescheduling at 10AM", status: "Task" },
-        ].map((conv, i) => (
-          <div key={i} className="p-4 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-colors">
-             <p className="text-[10px] font-bold text-white mb-1">{conv.patient}</p>
-             <p className="text-[9px] text-slate-400 italic mb-2">&quot;{conv.msg}&quot;</p>
-             <span className="px-2 py-0.5 bg-teal-500/20 text-teal-400 rounded-full text-[7px] font-black uppercase tracking-widest">{conv.status}</span>
-          </div>
-        ))}
-     </div>
-  </div>
-);
+const copy = {
+  fr: {
+    nav: {
+      modules: "Modules",
+      how: "Fonctionnement",
+      security: "Sécurité",
+      pricing: "Tarifs",
+      faq: "FAQ",
+      login: "Se connecter",
+      start: "Commencer",
+      menu: "Ouvrir le menu",
+      close: "Fermer le menu",
+      theme: "Changer de thème",
+      lang: "Choisir la langue",
+    },
+    hero: {
+      eyebrow: "Logiciel de gestion pour cliniques et hôpitaux",
+      title: "Toute votre clinique, dans un seul logiciel.",
+      sub: "Hopify réunit les dossiers patients, les rendez-vous, les consultations, les hospitalisations, la pharmacie et la facturation dans une plateforme unique, pensée pour les équipes soignantes et administratives.",
+      ctaPrimary: "Créer ma clinique",
+      ctaSecondary: "Se connecter",
+      note: "Chaque clinique dispose de sa propre base de données, isolée des autres.",
+      alt: "Tableau de bord Hopify : indicateurs d'activité, rendez-vous du jour et occupation des lits",
+    },
+    modules: {
+      title: "Les modules dont votre clinique a besoin",
+      sub: "Chaque module partage les mêmes données : un patient enregistré à l'accueil est visible par le médecin, la pharmacie et la facturation, sans ressaisie.",
+      items: [
+        { icon: Users, name: "Patients", desc: "Dossiers patients complets : identité, antécédents, documents et historique des visites." },
+        { icon: CalendarDays, name: "Rendez-vous", desc: "Agenda par médecin, disponibilités, file d'attente du jour et rappels de consultation." },
+        { icon: Stethoscope, name: "Consultations", desc: "Motif, examen, diagnostic et plan de soins, avec ordonnances liées au dossier." },
+        { icon: BedDouble, name: "Hospitalisations", desc: "Admissions, occupation des lits par service et sorties, suivies en temps réel." },
+        { icon: Pill, name: "Pharmacie", desc: "Stock de médicaments, ordonnances délivrées et mouvements d'inventaire tracés." },
+        { icon: FlaskConical, name: "Laboratoire", desc: "Demandes d'analyses, résultats et validation, rattachés au dossier du patient." },
+        { icon: ReceiptText, name: "Facturation", desc: "Factures, paiements et tarifs des actes, avec un suivi clair des montants dus." },
+        { icon: UserCog, name: "Ressources humaines", desc: "Personnel, rôles, congés et affectations par service, gérés au même endroit." },
+        { icon: LayoutDashboard, name: "Tableau de bord", desc: "Indicateurs d'activité, alertes et occupation des lits, dès la connexion." },
+      ],
+      alt: "Liste des patients dans Hopify, avec recherche et accès rapide au dossier",
+      splitTitle: "Le dossier patient, au centre de tout",
+      splitText: "Accueil, consultation, laboratoire, pharmacie et facturation travaillent sur le même dossier. L'information saisie une fois sert à toute l'équipe, et chaque action est journalisée.",
+      splitPoints: ["Historique complet des visites et des actes", "Ordonnances et résultats rattachés au dossier", "Accès contrôlé par rôle : médecin, infirmier, accueil, administration"],
+    },
+    how: {
+      title: "Comment ça fonctionne",
+      steps: [
+        { n: "1", title: "Créez votre clinique", desc: "Inscrivez votre établissement en quelques minutes. Hopify crée automatiquement l'espace de votre clinique et son administrateur." },
+        { n: "2", title: "Invitez votre équipe", desc: "Ajoutez médecins, infirmiers et personnel d'accueil, chacun avec le rôle et les accès qui lui correspondent." },
+        { n: "3", title: "Gérez au quotidien", desc: "Enregistrez les patients, planifiez les rendez-vous, suivez les lits et facturez, depuis un seul écran." },
+      ],
+    },
+    security: {
+      title: "Vos données, isolées et protégées",
+      sub: "Hopify est multi-tenant : chaque clinique fonctionne dans son propre espace, avec sa propre base de données. Aucune clinique ne peut voir les données d'une autre.",
+      items: [
+        { icon: Database, title: "Une base de données par clinique", desc: "Les données de chaque établissement sont physiquement séparées, pas simplement filtrées." },
+        { icon: KeyRound, title: "Accès par rôle", desc: "Permissions fines par profil : un membre de l'accueil ne voit pas ce qu'un médecin voit." },
+        { icon: ScrollText, title: "Journal d'audit", desc: "Chaque action sensible est enregistrée : qui a fait quoi, et quand." },
+        { icon: ShieldCheck, title: "Connexions sécurisées", desc: "Authentification par jetons, mots de passe hachés et réinitialisation contrôlée." },
+      ],
+    },
+    pricing: {
+      title: "Une tarification simple",
+      sub: "Des formules adaptées à la taille de votre établissement, sans frais cachés. Consultez le détail des offres et choisissez celle qui correspond à votre clinique.",
+      cta: "Voir les tarifs",
+      points: ["Tous les modules inclus", "Utilisateurs selon votre formule", "Mises à jour et maintenance comprises"],
+    },
+    faq: {
+      title: "Questions fréquentes",
+      items: [
+        { q: "Hopify convient-il aux petites cliniques ?", a: "Oui. Hopify s'adapte aussi bien à un cabinet de quelques praticiens qu'à un établissement avec plusieurs services. Vous activez les modules dont vous avez besoin." },
+        { q: "Les données de ma clinique sont-elles séparées de celles des autres ?", a: "Oui. Chaque clinique dispose de sa propre base de données. Les informations de vos patients ne sont jamais mélangées avec celles d'un autre établissement." },
+        { q: "Qui peut accéder à quoi dans mon équipe ?", a: "L'administrateur de la clinique attribue un rôle à chaque membre : médecin, infirmier, accueil, pharmacie, administration. Chaque rôle n'accède qu'aux fonctions qui le concernent." },
+        { q: "Puis-je importer mes patients existants ?", a: "Vous pouvez enregistrer vos patients progressivement dans Hopify. Contactez-nous pour préparer la reprise de vos données actuelles." },
+        { q: "Comment démarrer ?", a: "Cliquez sur « Créer ma clinique », renseignez le nom de votre établissement et votre compte administrateur. Votre espace est prêt immédiatement." },
+      ],
+    },
+    final: {
+      title: "Prêt à organiser votre clinique ?",
+      sub: "Créez votre espace Hopify et invitez votre équipe dès aujourd'hui.",
+      cta: "Créer ma clinique",
+    },
+    footer: {
+      tagline: "Le logiciel de gestion pour cliniques et hôpitaux.",
+      product: "Produit",
+      account: "Compte",
+      legal: "Tous droits réservés.",
+    },
+  },
+  en: {
+    nav: {
+      modules: "Modules",
+      how: "How it works",
+      security: "Security",
+      pricing: "Pricing",
+      faq: "FAQ",
+      login: "Sign in",
+      start: "Get started",
+      menu: "Open menu",
+      close: "Close menu",
+      theme: "Toggle theme",
+      lang: "Choose language",
+    },
+    hero: {
+      eyebrow: "Management software for clinics and hospitals",
+      title: "Your whole clinic, in one software.",
+      sub: "Hopify brings patient records, appointments, consultations, hospitalizations, pharmacy and billing together in one platform, built for care and administrative teams.",
+      ctaPrimary: "Create my clinic",
+      ctaSecondary: "Sign in",
+      note: "Each clinic gets its own database, isolated from the others.",
+      alt: "Hopify dashboard: activity indicators, today's appointments and bed occupancy",
+    },
+    modules: {
+      title: "The modules your clinic needs",
+      sub: "Every module shares the same data: a patient registered at reception is visible to the doctor, the pharmacy and billing, with no re-entry.",
+      items: [
+        { icon: Users, name: "Patients", desc: "Complete patient records: identity, history, documents and visit history." },
+        { icon: CalendarDays, name: "Appointments", desc: "Schedules per doctor, availability, today's queue and consultation reminders." },
+        { icon: Stethoscope, name: "Consultations", desc: "Complaint, examination, diagnosis and care plan, with prescriptions linked to the record." },
+        { icon: BedDouble, name: "Hospitalizations", desc: "Admissions, bed occupancy by department and discharges, tracked in real time." },
+        { icon: Pill, name: "Pharmacy", desc: "Medication stock, dispensed prescriptions and traced inventory movements." },
+        { icon: FlaskConical, name: "Laboratory", desc: "Lab orders, results and validation, attached to the patient record." },
+        { icon: ReceiptText, name: "Billing", desc: "Invoices, payments and procedure tariffs, with clear tracking of amounts due." },
+        { icon: UserCog, name: "Human resources", desc: "Staff, roles, leave and department assignments, managed in one place." },
+        { icon: LayoutDashboard, name: "Dashboard", desc: "Activity indicators, alerts and bed occupancy, right at sign-in." },
+      ],
+      alt: "Patient list in Hopify, with search and quick access to the record",
+      splitTitle: "The patient record, at the center of everything",
+      splitText: "Reception, consultation, laboratory, pharmacy and billing all work on the same record. Information entered once serves the whole team, and every action is logged.",
+      splitPoints: ["Full history of visits and procedures", "Prescriptions and results attached to the record", "Role-based access: doctor, nurse, reception, administration"],
+    },
+    how: {
+      title: "How it works",
+      steps: [
+        { n: "1", title: "Create your clinic", desc: "Register your facility in a few minutes. Hopify automatically creates your clinic workspace and its administrator." },
+        { n: "2", title: "Invite your team", desc: "Add doctors, nurses and reception staff, each with the role and access that fits them." },
+        { n: "3", title: "Manage day to day", desc: "Register patients, schedule appointments, track beds and bill, from a single screen." },
+      ],
+    },
+    security: {
+      title: "Your data, isolated and protected",
+      sub: "Hopify is multi-tenant: each clinic runs in its own workspace, with its own database. No clinic can see another clinic's data.",
+      items: [
+        { icon: Database, title: "One database per clinic", desc: "Each facility's data is physically separated, not merely filtered." },
+        { icon: KeyRound, title: "Role-based access", desc: "Fine-grained permissions per profile: reception staff do not see what a doctor sees." },
+        { icon: ScrollText, title: "Audit log", desc: "Every sensitive action is recorded: who did what, and when." },
+        { icon: ShieldCheck, title: "Secure sign-in", desc: "Token authentication, hashed passwords and controlled password resets." },
+      ],
+    },
+    pricing: {
+      title: "Simple pricing",
+      sub: "Plans matched to the size of your facility, with no hidden fees. See the full details and pick the plan that fits your clinic.",
+      cta: "See pricing",
+      points: ["All modules included", "Users according to your plan", "Updates and maintenance included"],
+    },
+    faq: {
+      title: "Frequently asked questions",
+      items: [
+        { q: "Is Hopify suitable for small clinics?", a: "Yes. Hopify fits a practice with a few practitioners as well as a facility with several departments. You enable the modules you need." },
+        { q: "Is my clinic's data separated from other clinics?", a: "Yes. Each clinic has its own database. Your patients' information is never mixed with another facility's." },
+        { q: "Who can access what in my team?", a: "The clinic administrator assigns a role to each member: doctor, nurse, reception, pharmacy, administration. Each role only accesses the functions that concern it." },
+        { q: "Can I import my existing patients?", a: "You can register your patients progressively in Hopify. Contact us to prepare the migration of your current data." },
+        { q: "How do I get started?", a: "Click \"Create my clinic\", enter your facility name and your administrator account. Your workspace is ready immediately." },
+      ],
+    },
+    final: {
+      title: "Ready to organize your clinic?",
+      sub: "Create your Hopify workspace and invite your team today.",
+      cta: "Create my clinic",
+    },
+    footer: {
+      tagline: "Management software for clinics and hospitals.",
+      product: "Product",
+      account: "Account",
+      legal: "All rights reserved.",
+    },
+  },
+} as const;
 
-const FAQItem = ({ question, answer }: { question: string, answer: string }) => {
-  const [open, setOpen] = useState(false);
+type Copy = (typeof copy)["fr"];
+
+/* ------------------------------------------------------------------ */
+/* Small building blocks                                               */
+/* ------------------------------------------------------------------ */
+
+function LogoMark() {
   return (
-    <div className={cn(
-      "mb-4 transition-all duration-300 rounded-[2rem] border",
-      open ? "bg-teal-50/50 dark:bg-teal-500/5 border-teal-500/30" : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800"
-    )}>
-      <button onClick={() => setOpen(!open)} className="w-full px-8 py-6 flex items-center justify-between text-left group">
-        <span className={cn("text-base font-bold transition-colors", open ? "text-teal-600" : "text-slate-900 dark:text-white")}>{question}</span>
-        <div className={cn("w-8 h-8 rounded-full flex items-center justify-center transition-all", open ? "bg-teal-500 text-white rotate-180" : "bg-slate-100 dark:bg-slate-800 text-slate-400")}>
-           {open ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-        </div>
-      </button>
-      <div className={cn("overflow-hidden transition-all duration-300", open ? "max-h-48 px-8 pb-8 opacity-100" : "max-h-0 opacity-0")}>
-        <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-medium">{answer}</p>
-      </div>
+    <span className="flex items-center gap-2.5">
+      <BrandLogoMark className="h-9 w-9" />
+      <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+        Hopify
+      </span>
+    </span>
+  );
+}
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5A66] focus-visible:ring-offset-2 dark:focus-visible:ring-teal-400 dark:focus-visible:ring-offset-slate-950";
+
+function SectionHeading({ title, sub }: { title: string; sub?: string }) {
+  return (
+    <div className="mx-auto max-w-2xl text-center">
+      <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+        {title}
+      </h2>
+      {sub ? (
+        <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-400">
+          {sub}
+        </p>
+      ) : null}
     </div>
   );
-};
+}
 
-// ROI CALCULATOR COMPONENT
-const ROICalculator = () => {
-  const [patients, setPatients] = useState(20);
-  const hoursSaved = Math.round(patients * 0.5 * 5); // 30 mins saved per patient per week
-  const moneySaved = hoursSaved * 150; // $150/hr doctor time
-
-  return (
-    <div className="p-10 bg-white dark:bg-slate-900 rounded-[3rem] border border-slate-200 dark:border-slate-800 shadow-xl space-y-8 text-left">
-       <div className="flex items-center gap-3 mb-4">
-          <Calculator className="w-6 h-6 text-teal-600" />
-          <h3 className="text-xl font-black">ROI Calculator</h3>
-       </div>
-       <div className="space-y-6">
-          <div>
-             <div className="flex justify-between mb-3">
-                <label className="text-xs font-black uppercase text-slate-500">Patients per day</label>
-                <span className="text-sm font-black text-teal-600">{patients}</span>
-             </div>
-             <input 
-                type="range" min="5" max="100" value={patients} 
-                onChange={(e) => setPatients(parseInt(e.target.value))}
-                className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-teal-600"
-             />
-          </div>
-          <div className="grid grid-cols-2 gap-6 pt-4">
-             <div className="p-6 bg-teal-50 dark:bg-teal-500/10 rounded-2xl border border-teal-500/20">
-                <p className="text-[10px] font-black uppercase text-teal-600 mb-2">Time Saved / Wk</p>
-                <p className="text-2xl font-black text-teal-900 dark:text-white">{hoursSaved}h</p>
-             </div>
-             <div className="p-6 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl border border-indigo-500/20">
-                <p className="text-[10px] font-black uppercase text-indigo-600 mb-2">Revenue Gain / Mo</p>
-                <p className="text-2xl font-black text-indigo-900 dark:text-white">${moneySaved.toLocaleString()}</p>
-             </div>
-          </div>
-       </div>
-    </div>
-  );
-};
-
-const AIChatDemoSection = () => {
-  const { language } = useTranslation();
-  const [messages, setMessages] = useState<{role: 'user' | 'ai', text: string}[]>([
-    { role: 'ai', text: language === 'en' ? 'Hello! How can I help you today?' : 'Bonjour ! Comment puis-je vous aider ?' }
-  ]);
-  const [input, setInput] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const chatEndRef = useRef<HTMLDivElement>(null);
-
-  const handleSend = () => {
-    if (!input.trim()) return;
-    setMessages(prev => [...prev, { role: 'user', text: input }]);
-    setInput('');
-    setIsTyping(true);
-    setTimeout(() => {
-      setMessages(prev => [...prev, { role: 'ai', text: language === 'en' ? "I've logged that. Want to see a full demo?" : "C'est noté. Voulez-vous voir une démo complète ?" }]);
-      setIsTyping(false);
-    }, 1000);
-  };
-
-  return (
-    <div className="max-w-5xl mx-auto relative">
-       {/* SLEEK CONTAINER */}
-       <div className="bg-slate-900 rounded-[3rem] p-1 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] overflow-hidden">
-          <div className="flex flex-col md:flex-row h-[600px]">
-             {/* LEFT SIDE: AI INTERFACE */}
-             <div className="md:w-[40%] bg-slate-950 p-10 flex flex-col justify-between border-r border-white/5">
-                <div className="space-y-8">
-                   <div className="inline-flex items-center gap-2 px-3 py-1 bg-teal-500/10 border border-teal-500/20 rounded-full text-[9px] font-black text-teal-400 uppercase tracking-widest">
-                      <Zap className="w-3 h-3" /> Real-time Triage
-                   </div>
-                   <h3 className="text-4xl font-black text-white leading-tight">Interact <br /> with AI.</h3>
-                   <p className="text-xs text-slate-500 leading-relaxed font-medium">Experience the next generation of medical intelligence. Our agents handle triage, bookings, and records with zero latency.</p>
-                </div>
-                <div className="space-y-4">
-                   {[
-                     { label: "Instant Response", icon: Sparkles },
-                     { label: "Clinical Context", icon: BrainCircuit },
-                     { label: "Secure Sync", icon: Lock },
-                   ].map(item => (
-                     <div key={item.label} className="flex items-center gap-3 text-[10px] font-black text-slate-300 uppercase tracking-widest">
-                        <item.icon className="w-4 h-4 text-teal-500" />
-                        {item.label}
-                     </div>
-                   ))}
-                </div>
-             </div>
-             
-             {/* RIGHT SIDE: CHAT */}
-             <div className="flex-1 flex flex-col bg-slate-900/50 relative">
-                <div className="h-16 border-b border-white/5 flex items-center justify-between px-8 bg-slate-900">
-                   <div className="flex items-center gap-3">
-                      <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
-                      <span className="text-[10px] font-black text-white uppercase tracking-widest">Agent Hopify v4.0</span>
-                   </div>
-                   <MoreVertical className="w-5 h-5 text-slate-600" />
-                </div>
-                <div className="flex-1 overflow-y-auto p-8 space-y-6">
-                   {messages.map((m, i) => (
-                     <div key={i} className={cn("flex flex-col max-w-[80%]", m.role === 'user' ? "ml-auto" : "text-left")}>
-                        <div className={cn(
-                          "p-5 rounded-[2rem] text-xs font-bold leading-relaxed shadow-lg",
-                          m.role === 'user' ? "bg-teal-600 text-white rounded-tr-none" : "bg-white/5 border border-white/10 text-white rounded-tl-none"
-                        )}>
-                           {m.text}
-                        </div>
-                     </div>
-                   ))}
-                   {isTyping && <div className="p-3 bg-white/5 w-14 rounded-full flex justify-center gap-1"><span className="w-1 h-1 bg-teal-400 rounded-full animate-bounce" /><span className="w-1 h-1 bg-teal-400 rounded-full animate-bounce delay-100" /></div>}
-                   <div ref={chatEndRef} />
-                </div>
-                <div className="p-6 bg-slate-900/80 backdrop-blur-md border-t border-white/5">
-                   <div className="relative flex items-center">
-                      <input 
-                         type="text" value={input} 
-                         onChange={(e) => setInput(e.target.value)} 
-                         onKeyDown={(e) => e.key === 'Enter' && handleSend()} 
-                         placeholder="Start a conversation..." 
-                         className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-xs font-bold text-white focus:ring-2 focus:ring-teal-500/20 outline-none" 
-                      />
-                      <button onClick={handleSend} className="absolute right-2 w-10 h-10 bg-teal-600 text-white rounded-xl flex items-center justify-center hover:scale-105 transition-transform"><Send className="w-5 h-5" /></button>
-                   </div>
-                </div>
-             </div>
-          </div>
-       </div>
-       {/* DECORATIONS */}
-       <div className="absolute -top-10 -right-10 w-32 h-32 bg-teal-500/20 blur-[60px] rounded-full" />
-       <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-indigo-500/20 blur-[60px] rounded-full" />
-    </div>
-  );
-};
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
 
 export default function LandingPage() {
-  const { theme, setTheme } = useTheme();
-  const { t, language, setLanguage } = useTranslation();
-  const [mounted, setMounted] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const { language, setLanguage } = useTranslation();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const t: Copy = language === "en" ? (copy.en as unknown as Copy) : copy.fr;
 
-  useEffect(() => {
-    setMounted(true);
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  if (!mounted) return null;
+  const navLinks = [
+    { href: "#modules", label: t.nav.modules },
+    { href: "#fonctionnement", label: t.nav.how },
+    { href: "#securite", label: t.nav.security },
+    { href: "/pricing", label: t.nav.pricing },
+    { href: "#faq", label: t.nav.faq },
+  ];
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors font-sans selection:bg-teal-500 overflow-x-hidden relative text-left">
-      {/* FLOATING NAVBAR */}
-      <div className="fixed top-6 left-0 w-full z-[100] px-6">
-        <nav className={cn(
-          "max-w-6xl mx-auto rounded-3xl transition-all duration-500 border",
-          isScrolled 
-            ? "bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-slate-200 dark:border-slate-800 py-3 px-6 shadow-2xl" 
-            : "bg-transparent border-transparent py-4 px-0"
-        )}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 group cursor-pointer">
-              <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform duration-500">
-                <HeartPulse className="w-6 h-6 text-white" />
-              </div>
-              <div className="flex items-baseline">
-                <span className="text-xl font-black text-slate-900 dark:text-white tracking-tighter">Hopify</span>
-                <span className="w-1 h-1 rounded-full bg-teal-500 ml-0.5"></span>
-              </div>
-            </div>
+    <div className="min-h-screen bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link href="/" aria-label="Hopify" className={cn("rounded-xl", focusRing)}>
+            <LogoMark />
+          </Link>
 
-            <div className="hidden lg:flex items-center gap-8">
-              {["Features", "Workflow", "Pricing", "FAQ"].map((item) => (
-                <Link key={item} href={`#${item.toLowerCase()}`} className="text-[10px] font-black text-slate-500 dark:text-slate-400 hover:text-teal-600 transition-colors uppercase tracking-[0.2em]">
-                  {item}
-                </Link>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="hidden sm:flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
-                 <button onClick={() => setLanguage('en')} className={cn("px-3 py-1.5 rounded-lg text-[9px] font-black transition-all", language === 'en' ? "bg-white dark:bg-slate-800 text-teal-600 shadow-sm" : "text-slate-500")}>EN</button>
-                 <button onClick={() => setLanguage('fr')} className={cn("px-3 py-1.5 rounded-lg text-[9px] font-black transition-all", language === 'fr' ? "bg-white dark:bg-slate-800 text-teal-600 shadow-sm" : "text-slate-500")}>FR</button>
-              </div>
-              <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2.5 text-slate-500 hover:text-teal-600 transition-all rounded-xl bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border border-slate-200 dark:border-slate-800">
-                {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-              <Link href="/onboarding" className="px-6 py-2.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all hover:scale-105 active:scale-95 shadow-xl shadow-slate-900/10">{t("heroCTA")}</Link>
-            </div>
-          </div>
-        </nav>
-      </div>
-
-      {/* MODERN SPLIT HERO */}
-      <section className="relative pt-48 lg:pt-64 pb-24 z-10 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-20 items-center">
-            <div className="space-y-10 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 border border-teal-500/20 rounded-full text-[10px] font-black text-teal-600 dark:text-teal-400 uppercase tracking-widest">
-                <Sparkles className="w-3.5 h-3.5" />
-                Healthcare Intelligence
-              </div>
-              <h1 className="text-5xl lg:text-7xl font-black text-slate-900 dark:text-white leading-[1.05] tracking-tight">
-                Clinic Management <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-500 underline decoration-teal-500/20 underline-offset-8">Perfected with AI.</span>
-              </h1>
-              <p className="text-base lg:text-xl text-slate-500 dark:text-slate-400 max-w-lg font-medium leading-relaxed mx-auto lg:mx-0">
-                Hopify automates the boring stuff so you can focus on patients. 
-                Triage, scheduling, and prescriptions — all handled by agents.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start pt-4">
-                <Link href="/onboarding" className="px-10 py-5 bg-teal-600 text-white rounded-2xl font-black text-sm hover:bg-teal-700 transition-all flex items-center justify-center gap-3 shadow-2xl shadow-teal-500/30">
-                  {t("heroCTA")} <ArrowRight className="w-5 h-5" />
-                </Link>
-                <Link href="/portal" className="px-10 py-5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 rounded-2xl font-black text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center justify-center gap-3 shadow-lg">
-                  {t("heroDemo")}
-                </Link>
-              </div>
-            </div>
-
-            <div className="relative h-[500px] lg:h-[700px] flex items-center justify-center perspective-[2000px]">
-               <div className="absolute top-0 w-full aspect-video rounded-[3rem] shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform -rotate-2 hover:rotate-0 transition-all duration-700 z-10 bg-white group">
-                  <DashboardMockup />
-               </div>
-               <div className="absolute bottom-10 right-[-5%] w-[80%] h-[400px] rounded-[3rem] shadow-[0_40px_80px_rgba(0,0,0,0.4)] border border-white/5 overflow-hidden transform rotate-6 hover:rotate-3 transition-all duration-700 z-20">
-                  <ActivityMockup />
-               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ROI & CALCULATOR */}
-      <section className="py-24 bg-slate-50 dark:bg-slate-900/40 border-y border-slate-100 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-6">
-           <div className="grid lg:grid-cols-2 gap-16 items-center">
-              <div className="space-y-8 text-center lg:text-left">
-                 <h2 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white">The Math of Efficiency.</h2>
-                 <p className="text-sm text-slate-500 font-medium leading-relaxed">
-                    Stop wasting clinical resources on administrative overhead. Our AI agents handle the noise while you handle the care.
-                 </p>
-                 <div className="grid grid-cols-2 gap-6">
-                    {[
-                      { label: t("timeSaved"), val: "15h/wk", color: "text-teal-600", icon: Clock },
-                      { label: t("revenueGrowth"), val: "+24%", color: "text-indigo-600", icon: TrendingUp },
-                    ].map((m, i) => (
-                      <div key={i} className="p-8 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] text-left space-y-3">
-                         <m.icon className={cn("w-6 h-6", m.color)} />
-                         <h4 className="text-3xl font-black text-slate-900 dark:text-white">{m.val}</h4>
-                         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{m.label}</p>
-                      </div>
-                    ))}
-                 </div>
-              </div>
-              <ROICalculator />
-           </div>
-        </div>
-      </section>
-
-      {/* FEATURES */}
-      <section id="features" className="py-32 bg-white dark:bg-slate-950">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-           <div className="mb-20 space-y-3">
-              <h2 className="text-4xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight">{t("featuresTitle")}</h2>
-              <p className="text-slate-400 font-bold uppercase tracking-[0.4em] text-[10px]">Built for the modern clinic</p>
-           </div>
-           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 text-left">
-              {[
-                { title: "AI Triage Agent", icon: BrainCircuit, color: "teal", desc: "Automated symptom analysis and diagnosis assistance 24/7." },
-                { title: "Clinical Analytics", icon: BarChart3, color: "indigo", desc: "Real-time growth metrics and clinical performance audits." },
-                { title: "Inventory Bot", icon: Pill, color: "rose", desc: "Smart stock management with automated medical restocking." },
-                { title: "Billing Engine", icon: CreditCard, color: "emerald", desc: "Professional invoicing and secure global payment gateways." },
-                { title: "Smart Capacity", icon: Activity, color: "amber", desc: "Live ward tracking and automated room allocation." },
-                { title: "EMR Digital Vault", icon: ClipboardList, color: "cyan", desc: "Secure patient records with full digital audit history." },
-              ].map((f, i) => (
-                <div key={i} className="p-12 bg-slate-50 dark:bg-slate-900 rounded-[3rem] border border-slate-100 dark:border-slate-800 hover:border-teal-500/50 transition-all group">
-                   <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center mb-8", 
-                     f.color === "teal" ? "bg-teal-500/10 text-teal-600" :
-                     f.color === "indigo" ? "bg-indigo-500/10 text-indigo-600" :
-                     f.color === "rose" ? "bg-rose-500/10 text-rose-600" :
-                     f.color === "emerald" ? "bg-emerald-500/10 text-emerald-600" :
-                     f.color === "amber" ? "bg-amber-500/10 text-amber-600" :
-                     "bg-cyan-500/10 text-cyan-600"
-                   )}>
-                      <f.icon className="w-7 h-7" />
-                   </div>
-                   <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-4">{f.title}</h3>
-                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-medium">{f.desc}</p>
-                </div>
-              ))}
-           </div>
-        </div>
-      </section>
-
-      {/* WORKFLOW SECTION */}
-      <section id="workflow" className="py-32 bg-slate-900 text-white relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10" />
-        <div className="max-w-7xl mx-auto px-6 relative z-10 text-center">
-           <div className="mb-20 space-y-3">
-              <h2 className="text-4xl lg:text-6xl font-black tracking-tight text-white">How it works.</h2>
-              <p className="text-teal-400 font-bold uppercase tracking-[0.4em] text-[10px]">5 steps to clinic automation</p>
-           </div>
-           <div className="grid lg:grid-cols-5 gap-8">
-              {[
-                { step: "01", title: "Onboarding", icon: UserPlus, desc: "Connect your clinic and import records." },
-                { step: "02", title: "Configure", icon: Settings, desc: "Define specialties and agent behavior." },
-                { step: "03", title: "Deploy", icon: Rocket, desc: "Launch your portal and triage bot." },
-                { step: "04", title: "Automate", icon: Cpu, desc: "AI handles bookings and triage 24/7." },
-                { step: "05", title: "Scale", icon: TrendingUp, desc: "Monitor efficiency from your hub." },
-              ].map((item, i) => (
-                <div key={i} className="relative group p-8 bg-white/5 border border-white/10 rounded-[3rem] hover:bg-white/10 transition-all text-left">
-                   <div className="w-12 h-12 rounded-2xl bg-teal-500 flex items-center justify-center text-white mb-6"><item.icon className="w-6 h-6" /></div>
-                   <h3 className="text-lg font-black text-white mb-2">{item.title}</h3>
-                   <p className="text-[10px] text-slate-400 font-medium">{item.desc}</p>
-                </div>
-              ))}
-           </div>
-        </div>
-      </section>
-
-      {/* TESTIMONIALS */}
-      <section className="py-32 bg-white dark:bg-slate-950 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-           <div className="grid lg:grid-cols-2 gap-16 items-center">
-              <div className="space-y-8 text-center lg:text-left">
-                 <h2 className="text-4xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight">Loved by <br /> clinical leaders.</h2>
-                 <p className="text-sm text-slate-500 font-medium max-w-sm mx-auto lg:mx-0">
-                    Hopify is the secret weapon for modern healthcare providers. Trusted worldwide.
-                 </p>
-                 <div className="flex justify-center lg:justify-start gap-4">
-                    {[1,2,3,4,5].map(i => <Star key={i} className="w-5 h-5 text-amber-500 fill-amber-500" />)}
-                 </div>
-              </div>
-              <div className="grid gap-6">
-                 {[
-                   { quote: "Hopify reduced my admin time by 40%. The AI triage is flawless.", author: "Dr. Sarah Miller", role: "Chief of Medicine" },
-                   { quote: "The best ROI we've seen on clinical software. Patient satisfaction is at an all-time high.", author: "James Chen", role: "Clinic Director" },
-                 ].map((t, i) => (
-                   <div key={i} className="p-8 bg-slate-50 dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 space-y-4">
-                      <Quote className="w-10 h-10 text-teal-600/20" />
-                      <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed italic">&quot;{t.quote}&quot;</p>
-                      <div className="pt-2">
-                         <p className="text-xs font-black text-teal-600">{t.author}</p>
-                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t.role}</p>
-                      </div>
-                   </div>
-                 ))}
-              </div>
-           </div>
-        </div>
-      </section>
-
-      {/* PERSONAS SECTION */}
-      <section className="py-32 bg-slate-50 dark:bg-slate-900/30 border-y border-slate-100 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-6">
-           <div className="mb-20 space-y-3 text-center">
-              <h2 className="text-4xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight">Built for everyone.</h2>
-              <p className="text-slate-400 font-bold uppercase tracking-[0.4em] text-[10px]">Better care for every role</p>
-           </div>
-           <div className="grid md:grid-cols-3 gap-8">
-              {[
-                { role: "For Doctors", icon: Stethoscope, desc: "Eliminate repetitive tasks and focus on patient care with AI prescription assistance.", color: "bg-teal-500" },
-                { role: "For Managers", icon: BarChart3, desc: "Maximize clinic revenue and staff efficiency with real-time operational data.", color: "bg-indigo-500" },
-                { role: "For Patients", icon: Globe, desc: "Access 24/7 triage and instant bookings from any device, anywhere.", color: "bg-cyan-500" },
-              ].map((p, i) => (
-                <div key={i} className="p-12 bg-white dark:bg-slate-900 rounded-[3rem] border border-slate-100 dark:border-slate-800 space-y-6">
-                   <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg", p.color)}>
-                      <p.icon className="w-7 h-7" />
-                   </div>
-                   <h3 className="text-2xl font-black text-slate-900 dark:text-white">{p.role}</h3>
-                   <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-medium">{p.desc}</p>
-                </div>
-              ))}
-           </div>
-        </div>
-      </section>
-
-      {/* PRICING SECTION */}
-      <section id="pricing" className="py-32 bg-white dark:bg-slate-950">
-        <div className="max-w-7xl mx-auto px-6">
-           <div className="mb-20 space-y-3 text-center">
-              <h2 className="text-4xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight">Simple Pricing.</h2>
-              <p className="text-slate-400 font-bold uppercase tracking-[0.4em] text-[10px]">No hidden fees, scale as you grow</p>
-           </div>
-           <div className="grid md:grid-cols-3 gap-8">
-              {[
-                { plan: "Starter", price: "Free", desc: "Perfect for solo clinics.", features: ["1 Doctor Account", "Basic AI Triage", "Public Portal", "Email Support"], active: false },
-                { plan: "Professional", price: "$99", desc: "Best for growing teams.", features: ["Unlimited Doctors", "Advanced AI Agents", "Full Analytics", "Priority Support"], active: true },
-                { plan: "Enterprise", price: "Custom", desc: "For large hospital groups.", features: ["Multi-location Hub", "Dedicated AI Training", "White-label Portal", "24/7 Phone Support"], active: false },
-              ].map((p, i) => (
-                <div key={i} className={cn("p-12 rounded-[3.5rem] border transition-all relative flex flex-col justify-between", p.active ? "bg-slate-900 text-white border-teal-500 scale-105 shadow-2xl z-10" : "bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-slate-200 dark:border-slate-800")}>
-                   {p.active && <div className="absolute top-0 right-10 -translate-y-1/2 bg-teal-500 text-white text-[10px] font-black uppercase px-4 py-1 rounded-full">Recommended</div>}
-                   <div>
-                      <h3 className="text-xl font-black mb-2">{p.plan}</h3>
-                      <div className="flex items-baseline gap-1 mb-6">
-                         <span className="text-4xl font-black">{p.price}</span>
-                         {p.price.includes('$') && <span className="text-sm opacity-50">/mo</span>}
-                      </div>
-                      <p className="text-sm mb-8 opacity-60 font-medium">{p.desc}</p>
-                      <ul className="space-y-4 mb-12">
-                         {p.features.map(f => (
-                           <li key={f} className="flex items-center gap-3 text-xs font-bold"><CheckCircle2 className="w-4 h-4 text-teal-500" />{f}</li>
-                         ))}
-                      </ul>
-                   </div>
-                   <button className={cn("w-full py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all", p.active ? "bg-teal-500 text-white hover:bg-teal-600" : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-200")}>Choose Plan</button>
-                </div>
-              ))}
-           </div>
-        </div>
-      </section>
-
-      {/* DEMO SECTION */}
-      <section id="demo" className="py-32 bg-slate-50 dark:bg-slate-900/10">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-           <div className="mb-20 space-y-3">
-              <h2 className="text-4xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight">Try Hopify AI.</h2>
-              <p className="text-slate-400 font-bold uppercase tracking-[0.4em] text-[10px]">Real-time Agent Experience</p>
-           </div>
-           <AIChatDemoSection />
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="py-32 bg-white dark:bg-slate-950">
-        <div className="max-w-3xl mx-auto px-6 text-left">
-           <h2 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight mb-16 text-center">FAQ</h2>
-           <div className="space-y-2">
-              <FAQItem question="How fast is the setup?" answer="Most clinics are live within 24 hours. Our AI agents import your EMR data automatically." />
-              <FAQItem question="Can I use it on multiple clinics?" answer="Yes, Hopify Professional supports multi-location management from a single dashboard." />
-              <FAQItem question="Is there a free trial?" answer="Absolutely. You can start for free for 14 days, no credit card required." />
-              <FAQItem question="Is data migration included?" answer="Yes, our team handles all your data migration from legacy systems for free on professional plans." />
-           </div>
-        </div>
-      </section>
-
-      {/* FINAL CTA */}
-      <section className="py-32 px-6 bg-white dark:bg-slate-950 text-center">
-        <div className="max-w-6xl mx-auto rounded-[4rem] bg-slate-900 dark:bg-white p-20 lg:p-32 text-center space-y-10 relative overflow-hidden shadow-2xl">
-           <h2 className="text-5xl lg:text-7xl font-black text-white dark:text-slate-900 leading-tight tracking-tight">
-             Modernize your <br /> practice today.
-           </h2>
-           <div className="flex justify-center pt-6">
-              <Link href="/onboarding" className="px-12 py-6 bg-teal-600 text-white rounded-2xl font-black text-xl hover:scale-105 transition-all shadow-2xl flex items-center justify-center gap-4 group">
-                 {t("heroCTA")} <ArrowRight className="w-6 h-6 group-hover:translate-x-2 transition-transform" />
+          <nav className="hidden items-center gap-8 lg:flex" aria-label="Navigation principale">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "rounded-md text-sm font-semibold text-slate-600 transition-colors hover:text-[#0B5A66] dark:text-slate-300 dark:hover:text-teal-300",
+                  focusRing
+                )}
+              >
+                {link.label}
               </Link>
-           </div>
-        </div>
-      </section>
+            ))}
+          </nav>
 
-      {/* FOOTER */}
-      <footer className="py-24 bg-white dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-16">
-          <div className="space-y-8 text-left">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center shadow-lg">
-                <HeartPulse className="w-6 h-6 text-white" />
-              </div>
-              <div className="flex items-baseline">
-                <span className="text-2xl font-black uppercase tracking-tighter text-slate-900 dark:text-white">Hopify</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-teal-500 ml-1"></span>
-              </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div
+              className="hidden items-center rounded-full border border-slate-200 p-0.5 dark:border-slate-700 sm:flex"
+              role="group"
+              aria-label={t.nav.lang}
+            >
+              {(["fr", "en"] as const).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => setLanguage(lang)}
+                  aria-pressed={language === lang}
+                  className={cn(
+                    "rounded-full px-2.5 py-1 text-xs font-bold uppercase transition-colors",
+                    language === lang
+                      ? "bg-[#0B5A66] text-white"
+                      : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white",
+                    focusRing
+                  )}
+                >
+                  {lang}
+                </button>
+              ))}
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs font-medium leading-relaxed">Intelligence-driven healthcare management.</p>
-            <div className="flex gap-6">
-               <Twitter className="w-5 h-5 text-slate-400 hover:text-teal-500 cursor-pointer transition-colors" />
-               <Facebook className="w-5 h-5 text-slate-400 hover:text-teal-500 cursor-pointer transition-colors" />
-               <Instagram className="w-5 h-5 text-slate-400 hover:text-teal-500 cursor-pointer transition-colors" />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-20 text-left">
-             <div className="space-y-6">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-900 dark:text-white">Product</h4>
-                <ul className="space-y-4 text-xs font-bold text-slate-500">
-                   <li><Link href="#" className="hover:text-teal-600 transition-colors">Features</Link></li>
-                   <li><Link href="#" className="hover:text-teal-600 transition-colors">AI Demo</Link></li>
-                </ul>
-             </div>
-             <div className="space-y-6">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-900 dark:text-white">Legal</h4>
-                <ul className="space-y-4 text-xs font-bold text-slate-500">
-                   <li><Link href="#" className="hover:text-teal-600 transition-colors">Privacy Policy</Link></li>
-                   <li><Link href="#" className="hover:text-teal-600 transition-colors">Terms of Service</Link></li>
-                </ul>
-             </div>
+
+            <button
+              type="button"
+              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+              aria-label={t.nav.theme}
+              className={cn(
+                "flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800",
+                focusRing
+              )}
+            >
+              {resolvedTheme === "dark" ? (
+                <Sun className="h-4.5 w-4.5" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4.5 w-4.5" aria-hidden="true" />
+              )}
+            </button>
+
+            <Link
+              href="/login"
+              className={cn(
+                "hidden rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 sm:block",
+                focusRing
+              )}
+            >
+              {t.nav.login}
+            </Link>
+            <Link
+              href="/signup"
+              className={cn(
+                "hidden rounded-xl bg-[#0B5A66] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#094A54] active:translate-y-0 sm:block",
+                focusRing
+              )}
+            >
+              {t.nav.start}
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? t.nav.close : t.nav.menu}
+              aria-expanded={mobileOpen}
+              className={cn(
+                "flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200 lg:hidden",
+                focusRing
+              )}
+            >
+              {mobileOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto mt-20 pt-10 border-t border-slate-100 dark:border-slate-800 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">
-           © 2026 HOPIFY INC. BUILT WITH AI.
+
+        {mobileOpen ? (
+          <nav
+            className="border-t border-slate-200 px-4 py-4 dark:border-slate-800 lg:hidden"
+            aria-label="Navigation mobile"
+          >
+            <ul className="space-y-1">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "block rounded-lg px-3 py-2.5 text-base font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800",
+                      focusRing
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+              <li className="flex gap-3 pt-3">
+                <Link
+                  href="/login"
+                  className={cn(
+                    "flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold dark:border-slate-700",
+                    focusRing
+                  )}
+                >
+                  {t.nav.login}
+                </Link>
+                <Link
+                  href="/signup"
+                  className={cn(
+                    "flex-1 rounded-xl bg-[#0B5A66] px-4 py-2.5 text-center text-sm font-semibold text-white",
+                    focusRing
+                  )}
+                >
+                  {t.nav.start}
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        ) : null}
+      </header>
+
+      <main>
+        {/* Hero */}
+        <section className="border-b border-slate-100 bg-[#F7FAFA] dark:border-slate-800 dark:bg-slate-900/40">
+          <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pb-20 lg:pt-20">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="text-sm font-bold uppercase tracking-widest text-[#0B5A66] dark:text-teal-300">
+                {t.hero.eyebrow}
+              </p>
+              <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+                {t.hero.title}
+              </h1>
+              <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+                {t.hero.sub}
+              </p>
+              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Link
+                  href="/signup"
+                  className={cn(
+                    "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B5A66] px-6 py-3 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#094A54] active:translate-y-0 sm:w-auto",
+                    focusRing
+                  )}
+                >
+                  {t.hero.ctaPrimary}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/login"
+                  className={cn(
+                    "inline-flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-800 transition-all hover:-translate-y-0.5 hover:border-slate-400 active:translate-y-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 sm:w-auto",
+                    focusRing
+                  )}
+                >
+                  {t.hero.ctaSecondary}
+                </Link>
+              </div>
+              <p className="mt-5 text-sm text-slate-500 dark:text-slate-400">{t.hero.note}</p>
+            </div>
+
+            <div className="mx-auto mt-12 max-w-5xl">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl shadow-slate-900/5 dark:border-slate-800">
+                <Image
+                  src="/screenshots/dashboard.png"
+                  alt={t.hero.alt}
+                  width={1925}
+                  height={965}
+                  priority
+                  className="h-auto w-full"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Modules */}
+        <section id="modules" className="scroll-mt-20">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+            <SectionHeading title={t.modules.title} sub={t.modules.sub} />
+            <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {t.modules.items.map((item) => (
+                <li
+                  key={item.name}
+                  className="rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-[#0B5A66]/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0B5A66]/10 text-[#0B5A66] dark:bg-teal-400/10 dark:text-teal-300">
+                    <item.icon className="h-5.5 w-5.5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 text-base font-bold text-slate-900 dark:text-white">
+                    {item.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {item.desc}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            {/* Patient record split */}
+            <div className="mt-16 grid items-center gap-10 lg:mt-24 lg:grid-cols-2">
+              <div>
+                <h3 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+                  {t.modules.splitTitle}
+                </h3>
+                <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-400">
+                  {t.modules.splitText}
+                </p>
+                <ul className="mt-6 space-y-3">
+                  {t.modules.splitPoints.map((point) => (
+                    <li key={point} className="flex items-start gap-3 text-slate-700 dark:text-slate-200">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="text-sm font-medium leading-relaxed">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-lg shadow-slate-900/5 dark:border-slate-800">
+                <Image
+                  src="/screenshots/patients.png"
+                  alt={t.modules.alt}
+                  width={1925}
+                  height={965}
+                  className="h-auto w-full"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section
+          id="fonctionnement"
+          className="scroll-mt-20 border-y border-slate-100 bg-[#F7FAFA] dark:border-slate-800 dark:bg-slate-900/40"
+        >
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+            <SectionHeading title={t.how.title} />
+            <ol className="mt-12 grid gap-8 md:grid-cols-3">
+              {t.how.steps.map((step) => (
+                <li key={step.n} className="text-center md:text-left">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#0B5A66] text-lg font-extrabold text-white">
+                    {step.n}
+                  </span>
+                  <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {step.desc}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Security */}
+        <section id="securite" className="scroll-mt-20">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+            <SectionHeading title={t.security.title} sub={t.security.sub} />
+            <ul className="mt-12 grid gap-5 sm:grid-cols-2">
+              {t.security.items.map((item) => (
+                <li
+                  key={item.title}
+                  className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-[#0B5A66]/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0B5A66]/10 text-[#0B5A66] dark:bg-teal-400/10 dark:text-teal-300">
+                    <item.icon className="h-5.5 w-5.5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                      {item.desc}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Pricing teaser */}
+        <section className="border-y border-slate-100 bg-[#F7FAFA] dark:border-slate-800 dark:bg-slate-900/40">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+            <div className="mx-auto max-w-3xl text-center">
+              <SectionHeading title={t.pricing.title} sub={t.pricing.sub} />
+              <ul className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-8">
+                {t.pricing.points.map((point) => (
+                  <li
+                    key={point}
+                    className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200"
+                  >
+                    <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/pricing"
+                className={cn(
+                  "mt-8 inline-flex items-center gap-2 rounded-xl bg-[#0B5A66] px-6 py-3 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#094A54] active:translate-y-0",
+                  focusRing
+                )}
+              >
+                {t.pricing.cta}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="scroll-mt-20">
+          <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+            <SectionHeading title={t.faq.title} />
+            <div className="mt-10 space-y-3">
+              {t.faq.items.map((item) => (
+                <details
+                  key={item.q}
+                  className="group rounded-2xl border border-slate-200 bg-white px-6 py-5 dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <summary
+                    className={cn(
+                      "flex cursor-pointer list-none items-center justify-between gap-4 rounded-md text-base font-bold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden",
+                      focusRing
+                    )}
+                  >
+                    {item.q}
+                    <ChevronDown
+                      className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {item.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="bg-[#0B5A66]">
+          <div className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
+            <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              {t.final.title}
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-teal-50/90">
+              {t.final.sub}
+            </p>
+            <Link
+              href="/signup"
+              className={cn(
+                "mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-base font-semibold text-[#0B5A66] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-teal-50 active:translate-y-0",
+                focusRing
+              )}
+            >
+              {t.final.cta}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="grid gap-10 md:grid-cols-3">
+            <div>
+              <LogoMark />
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                {t.footer.tagline}
+              </p>
+            </div>
+            <nav aria-label={t.footer.product}>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                {t.footer.product}
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {navLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className={cn(
+                        "rounded-md text-slate-600 transition-colors hover:text-[#0B5A66] dark:text-slate-400 dark:hover:text-teal-300",
+                        focusRing
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <nav aria-label={t.footer.account}>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                {t.footer.account}
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                <li>
+                  <Link
+                    href="/login"
+                    className={cn(
+                      "rounded-md text-slate-600 transition-colors hover:text-[#0B5A66] dark:text-slate-400 dark:hover:text-teal-300",
+                      focusRing
+                    )}
+                  >
+                    {t.nav.login}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/signup"
+                    className={cn(
+                      "rounded-md text-slate-600 transition-colors hover:text-[#0B5A66] dark:text-slate-400 dark:hover:text-teal-300",
+                      focusRing
+                    )}
+                  >
+                    {t.nav.start}
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+          </div>
+          <p className="mt-10 border-t border-slate-200 pt-6 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+            © {new Date().getFullYear()} Hopify. {t.footer.legal}
+          </p>
         </div>
       </footer>
     </div>
