@@ -3,6 +3,14 @@
 
 Hopify is a high-fidelity, enterprise-grade clinic management platform designed to automate clinical workflows using advanced AI agents. Built with Next.js 15, Tailwind CSS, and Lucide Icons, it offers a seamless experience for doctors, staff, and patients.
 
+## 🌐 Live
+
+- **Production**: https://hopify-frontend.vercel.app
+- **API**: https://hopify-backend.onrender.com (Laravel, multi-tenant)
+- **Backend repository**: [TheAmazingBuilder/Hopify-backend](https://github.com/TheAmazingBuilder/Hopify-backend)
+
+Deployment model: `main` deploys to production on Vercel, `feature-hopify` deploys to a preview URL for testing before merge.
+
 ## 🚀 Live Demo Visuals
 
 ### 📊 Modern Dashboard
@@ -45,14 +53,24 @@ Hopify is a high-fidelity, enterprise-grade clinic management platform designed 
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/hopify.git
+git clone https://github.com/TheAmazingBuilder/Hopify-frontend.git
 
 # Install dependencies
 npm install
 
+# Configure the environment (never commit .env.local)
+cp .env.example .env.local
+
 # Run the development server
 npm run dev
 ```
+
+Environment variables (see `.env.example`):
+
+- `NEXT_PUBLIC_API_URL`: Laravel API base URL (central domain, no trailing slash, no `/api/v1`)
+- `NEXT_PUBLIC_SITE_URL`: public site URL, used for links and redirects
+
+The frontend talks to the Laravel API through a server-side proxy (`/api/backend`), so the Sanctum token stays in an httpOnly cookie and never reaches browser JavaScript.
 
 ## 📄 License
 
