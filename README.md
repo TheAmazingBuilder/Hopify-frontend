@@ -1,3 +1,5 @@
+![Hopify - Clinic management, made simple.](public/brand/banner.svg)
+
 # Hopify
 
 Clinic management platform for medical practices that want their day to run itself: patients, appointments, consultations, hospitalizations, pharmacy, lab, billing and staff, in one place, with an interface people actually enjoy using.

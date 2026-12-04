@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LogoMark } from "@/components/brand/logo";
 import { logout } from "@/app/actions/auth";
 import { useTranslation } from "@/context/language-context";
 import { TranslationKeys } from "@/lib/translations";
@@ -58,9 +59,7 @@ export default function Sidebar() {
     <>
       {/* Logo */}
       <Link href="/" className={cn("p-6 flex items-center gap-3 hover:opacity-90 transition-all group", collapsed ? "justify-center px-2" : "px-8")}>
-        <div className="w-10 h-10 rounded-[14px] bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center shadow-xl shadow-teal-500/20 shrink-0 floating group-hover:rotate-12 transition-transform duration-500">
-          <HeartPulse className="w-6 h-6 text-white" />
-        </div>
+        <LogoMark className="h-10 w-10 shrink-0 transition-transform duration-500 group-hover:rotate-6" />
         {!collapsed && (
           <div className="flex flex-col min-w-0">
             <div className="flex items-baseline">
