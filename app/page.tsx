@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { LogoMark as BrandLogoMark } from "@/components/brand/logo";
 import { useState } from "react";
 import { useTheme } from "next-themes";
 import {
-  HeartPulse,
   Users,
   CalendarDays,
   Stethoscope,
@@ -222,9 +222,7 @@ type Copy = (typeof copy)["fr"];
 function LogoMark() {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B5A66] text-white shadow-sm">
-        <HeartPulse className="h-5 w-5" aria-hidden="true" />
-      </span>
+      <BrandLogoMark className="h-9 w-9" />
       <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
         Hopify
       </span>
@@ -258,7 +256,7 @@ export default function LandingPage() {
   const { language, setLanguage } = useTranslation();
   const { resolvedTheme, setTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const t: Copy = language === "en" ? (copy.en as Copy) : copy.fr;
+  const t: Copy = language === "en" ? (copy.en as unknown as Copy) : copy.fr;
 
   const navLinks = [
     { href: "#modules", label: t.nav.modules },
