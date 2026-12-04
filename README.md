@@ -1,81 +1,69 @@
+# Hopify
 
-# Hopify 🏥 AI-Powered Clinic Management SaaS
+Clinic management platform for medical practices that want their day to run itself: patients, appointments, consultations, hospitalizations, pharmacy, lab, billing and staff, in one place, with an interface people actually enjoy using.
 
-Hopify is a high-fidelity, enterprise-grade clinic management platform designed to automate clinical workflows using advanced AI agents. Built with Next.js 15, Tailwind CSS, and Lucide Icons, it offers a seamless experience for doctors, staff, and patients.
+Hopify is multi-tenant by design. Every clinic gets its own isolated database and its own subdomain, so data never mixes between practices. The frontend in this repository talks to the [Hopify Laravel API](https://github.com/TheAmazingBuilder/Hopify-backend), which handles tenancy, authentication and all business rules.
 
-## 🌐 Live
+## Live
 
-- **Production**: https://hopify-frontend.vercel.app
-- **API**: https://hopify-backend.onrender.com (Laravel, multi-tenant)
-- **Backend repository**: [TheAmazingBuilder/Hopify-backend](https://github.com/TheAmazingBuilder/Hopify-backend)
+- **App**: https://hopify-frontend.vercel.app
+- **API**: https://hopify-backend.onrender.com
+- **Backend**: [TheAmazingBuilder/Hopify-backend](https://github.com/TheAmazingBuilder/Hopify-backend)
 
-Deployment model: `main` deploys to production on Vercel, `feature-hopify` deploys to a preview URL for testing before merge.
-
-## 🚀 Live Demo Visuals
-
-### 📊 Modern Dashboard
 ![Dashboard](public/screenshots/dashboard.png)
-*Real-time hospital status, patient metrics, and AI live feed monitoring.*
 
-### 🧠 AI Prescription & Triage
-![AI Prescription](public/screenshots/ai-prescription.png)
-*Advanced AI agents assisting doctors with diagnosis and treatment recommendations.*
+## What it does
 
-### 📈 Clinical Analytics
-![Analytics](public/screenshots/analytics.png)
-*Deep operational insights, revenue growth tracking, and efficiency metrics.*
+- **Dashboard** that reflects the real state of the clinic: today's appointments, bed occupancy by department, pharmacy and finance widgets, activity feed, alerts.
+- **Patients**: full records, medical history, allergies, consultations timeline.
+- **Appointments and scheduling**: doctor availability, conflict detection, daily queue.
+- **Consultations**: a proper workspace to write the visit, order lab tests and imaging, and prescribe from the clinic's own medication catalog.
+- **Hospitalizations**: admissions, bed management, discharges.
+- **Pharmacy**: inventory, stock movements, prescriptions, sales.
+- **Billing**: invoices, payments, tariffs per service.
+- **HR**: employees, shifts, leave requests.
+- **Laboratory**: orders and validation workflow.
+- **Audit trail**: who did what, and when, across the clinic.
 
-### 👥 Patient Management
 ![Patients](public/screenshots/patients.png)
-*Comprehensive EMR system for tracking patient history and clinical records.*
 
----
+## How it is built
 
-## ✨ Key Features
+- **Next.js 15** (App Router) and **React 19**, styled with **Tailwind CSS**.
+- **Typed API layer** in `lib/api/`: plain `fetch`, no extra dependency, works on server and client.
+- **BFF proxy**: the browser never sees the API token. Calls go through `/api/backend`, which attaches the Sanctum token from an httpOnly cookie.
+- **Multi-tenancy**: the clinic identifier chosen at login selects the tenant subdomain on the API side.
+- **React Query** for server state, dark and light themes, EN/FR interface strings.
 
-- **AI Triage Agent**: Automated symptom analysis and patient prioritization.
-- **AI Prescription Engine**: Safe, data-driven treatment suggestions.
-- **Patient Portal**: Interactive portal for bookings and health records.
-- **Analytics Hub**: 24/7 revenue and efficiency monitoring.
-- **Hospital Capacity**: Real-time ward and bed occupancy tracking.
-- **Security First**: HIPAA/GDPR compliant architecture with 256-bit encryption.
-
-## 🛠️ Technology Stack
-
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **State Management**: React Context & Hooks
-- **Internationalization**: Custom i18n system (EN/FR)
-- **Theme**: Dark/Light mode support with `next-themes`
-
-## 📦 Installation
+## Getting started
 
 ```bash
-# Clone the repository
 git clone https://github.com/TheAmazingBuilder/Hopify-frontend.git
-
-# Install dependencies
+cd Hopify-frontend
 npm install
-
-# Configure the environment (never commit .env.local)
 cp .env.example .env.local
-
-# Run the development server
 npm run dev
 ```
 
-Environment variables (see `.env.example`):
+Environment variables:
 
 - `NEXT_PUBLIC_API_URL`: Laravel API base URL (central domain, no trailing slash, no `/api/v1`)
 - `NEXT_PUBLIC_SITE_URL`: public site URL, used for links and redirects
 
-The frontend talks to the Laravel API through a server-side proxy (`/api/backend`), so the Sanctum token stays in an httpOnly cookie and never reaches browser JavaScript.
+You will need the backend running locally or point `NEXT_PUBLIC_API_URL` at the deployed API. See the [backend repository](https://github.com/TheAmazingBuilder/Hopify-backend) for its setup.
 
-## 📄 License
+## Deployment
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+The app deploys on Vercel: `main` is production, `feature-hopify` gets a preview URL for every push so changes can be tested before merging. GitHub Actions runs typecheck, lint and build on every push and pull request.
+
+## Roadmap
+
+In progress or planned: notifications, patient queue management, teleconsultation, internal chat, AI-assisted triage and prescription support, patient portal.
+
+## License
+
+MIT. See [LICENSE](LICENSE) if present, otherwise ask.
 
 ---
 
-*Hopify - The Future of Healthcare Intelligence.*
+*Hopify - software that lets clinics focus on patients, not paperwork.*
