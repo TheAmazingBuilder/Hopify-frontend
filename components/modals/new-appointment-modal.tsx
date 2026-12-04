@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchPatients } from "@/lib/api/patients";
+import { fetchDoctors } from "@/lib/api/employees";
+import { createAppointment } from "@/lib/api/appointments";
 import {
   Dialog,
   DialogContent,
@@ -14,12 +18,6 @@ import { toast } from "sonner";
 import { CalendarPlus, Video, AlertTriangle, Building2, User, Bell } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-
-const doctors = [
-  { id: "1", name: "Dr. Sarah Miller", specialty: "General Medicine" },
-  { id: "2", name: "Dr. James Chen", specialty: "Cardiology" },
-  { id: "3", name: "Dr. Elena Rodriguez", specialty: "Neurology" },
-];
 
 const rooms = ["Room 101", "Room 102", "Room 205 (OR)", "Consultation A", "Telehealth Hub"];
 
@@ -38,16 +36,42 @@ export default function NewAppointmentModal() {
     notes: "",
   });
 
+  const queryClient = useQueryClient();
+  const { data: patientsData } = useQuery({ queryKey: ["patients", "appointment"], queryFn: () => fetchPatients(1), enabled: open });
+  const { data: doctorsData } = useQuery({ queryKey: ["doctors"], queryFn: fetchDoctors, enabled: open });
+  const doctors = doctorsData?.data ?? [];
+
+  const createMutation = useMutation({
+    mutationFn: () => {
+      const start = new Date(`${form.date}T${form.time}:00`);
+      const end = new Date(start.getTime() + 30 * 60 * 1000);
+      return createAppointment({
+        patient_uuid: form.patient,
+        doctor_uuid: form.doctor,
+        start_time: start.toISOString(),
+        end_time: end.toISOString(),
+        type: form.type,
+        reason: form.notes || form.service || undefined,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success(`Appointment scheduled!`, {
+        description: `The appointment has been booked successfully.`,
+      });
+      setForm({
+        patient: "", doctor: "", service: "", date: "", time: "",
+        room: "", type: "in-person", reminders: { email: true, sms: true }, notes: ""
+      });
+      setOpen(false);
+    },
+    onError: () => toast.error("Could not book the appointment. Check the slot and try again."),
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(`Appointment scheduled!`, {
-      description: `${form.patient} — ${form.service} with ${doctors.find(d => d.id === form.doctor)?.name || "Doctor"} at ${form.time}. ${form.reminders.sms ? "SMS Sent." : ""}`,
-    });
-    setForm({ 
-      patient: "", doctor: "", service: "", date: "", time: "", 
-      room: "", type: "in-person", reminders: { email: true, sms: true }, notes: "" 
-    });
-    setOpen(false);
+    createMutation.mutate();
   };
 
   return (
@@ -77,13 +101,17 @@ export default function NewAppointmentModal() {
                 <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Patient Name *</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
+                  <select
                     required
                     value={form.patient}
                     onChange={(e) => setForm({ ...form, patient: e.target.value })}
                     className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:border-teal-500 outline-none transition-all dark:text-slate-200"
-                    placeholder="Search patient..."
-                  />
+                  >
+                    <option value="">Select patient</option>
+                    {(patientsData?.data ?? []).map((patient) => (
+                      <option key={patient.uuid} value={patient.uuid}>{patient.fname} {patient.lname} ({patient.mrn})</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -97,7 +125,7 @@ export default function NewAppointmentModal() {
                 >
                   <option value="">Select Doctor</option>
                   {doctors.map(d => (
-                    <option key={d.id} value={d.id}>{d.name} ({d.specialty})</option>
+                    <option key={d.uuid} value={d.uuid}>Dr. {d.full_name}{d.specialization ? ` (${d.specialization})` : ""}</option>
                   ))}
                 </select>
               </div>

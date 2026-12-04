@@ -11,17 +11,22 @@ import {
   AlertCircle,
   MoreHorizontal
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchClinicalSummary } from "@/lib/api/dashboard";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
-const activities = [
-  { id: 1, type: "consultation", patient: "Alice Cooper", doctor: "Dr. Tajuddin", status: "Active", time: "15m ago", icon: Stethoscope },
-  { id: 2, type: "validation", patient: "Robert De Niro", doctor: "Radiology", status: "Awaiting Signature", time: "Ready", icon: FileCheck },
-  { id: 3, type: "prescription", patient: "John Wick", doctor: "Dr. Sarah", status: "To Dispense", time: "Urgent", icon: ClipboardList },
-  { id: 4, type: "lab", patient: "Neo Anderson", doctor: "Main Lab", status: "Results Ready", time: "New", icon: FileCheck },
-];
-
 export default function ClinicalActivity() {
+  const { data } = useQuery({ queryKey: ["dashboard", "clinical"], queryFn: fetchClinicalSummary, refetchInterval: 60_000 });
+  const clinical = data?.data;
+  const pendingTasks = (clinical?.lab_orders_by_status?.pending ?? 0) + (clinical?.imaging_pending ?? 0);
+  const activities = [
+    { id: 1, type: "consultation", patient: "Consultations today", doctor: "-", status: "Active", time: `${clinical?.consultations_today ?? 0} today`, icon: Stethoscope },
+    { id: 2, type: "validation", patient: "Finalized today", doctor: "-", status: "Completed", time: `${clinical?.consultations_finalized_today ?? 0} signed`, icon: FileCheck },
+    { id: 3, type: "lab", patient: "Lab orders pending", doctor: "Main Lab", status: "Pending", time: `${clinical?.lab_orders_by_status?.pending ?? 0} waiting`, icon: FileCheck },
+    { id: 4, type: "imaging", patient: "Imaging pending", doctor: "Radiology", status: "Pending", time: `${clinical?.imaging_pending ?? 0} waiting`, icon: ClipboardList },
+  ];
+
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] shadow-sm flex flex-col h-full overflow-hidden">
       <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
@@ -31,7 +36,7 @@ export default function ClinicalActivity() {
           </div>
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">Clinical Activity</h3>
-            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Worklist — 6 pending tasks</p>
+            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Worklist — {pendingTasks} pending tasks</p>
           </div>
         </div>
         <button className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:underline flex items-center gap-1">

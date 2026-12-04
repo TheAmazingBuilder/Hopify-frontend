@@ -8,12 +8,13 @@ import {
   CreditCard, User, LogOut, Activity, HeartPulse, PanelLeftClose, PanelLeft, Menu,
   Stethoscope, Bed, Pill, TrendingUp, Truck, FlaskConical, Bell, Video, BrainCircuit, Monitor, MessageCircle, Siren, ShieldCheck, Scissors, Crown, History
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/actions/auth";
 import { useTranslation } from "@/context/language-context";
 import { TranslationKeys } from "@/lib/translations";
 
-const mainNavItems: { title: TranslationKeys; href: string; icon: any }[] = [
+const mainNavItems: { title: TranslationKeys; href: string; icon: LucideIcon }[] = [
   { title: "dashboard", href: "/app/dashboard", icon: LayoutDashboard },
   { title: "analytics", href: "/app/analytics", icon: TrendingUp },
   { title: "calendar", href: "/app/calendar", icon: Calendar },
@@ -38,7 +39,7 @@ const mainNavItems: { title: TranslationKeys; href: string; icon: any }[] = [
   { title: "publicPortal", href: "/portal", icon: HeartPulse },
 ];
 
-const configNavItems: { title: TranslationKeys; href: string; icon: any }[] = [
+const configNavItems: { title: TranslationKeys; href: string; icon: LucideIcon }[] = [
   { title: "subscriptions", href: "/app/subscriptions", icon: Crown },
   { title: "aiSettings", href: "/app/ai-settings", icon: Sparkles },
   { title: "security", href: "/app/security", icon: ShieldCheck },

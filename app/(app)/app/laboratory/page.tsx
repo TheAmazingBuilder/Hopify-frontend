@@ -1,6 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchLabOrders, type ApiLabOrder } from "@/lib/api/clinical";
+
+function toUiLabRequest(order: ApiLabOrder) {
+  const statusMap: Record<string, string> = { pending: "Pending", in_progress: "Processing", completed: "Completed", cancelled: "Cancelled" };
+  const priorityMap: Record<string, string> = { stat: "Urgent", urgent: "Urgent", routine: "Routine" };
+  return {
+    id: order.order_number,
+    patient: order.patient ? `${order.patient.fname} ${order.patient.lname}`.trim() : "Unknown patient",
+    type: order.items?.[0]?.test_name ?? order.items?.[0]?.name ?? "Lab Order",
+    doctor: order.ordered_by ? `Dr. ${order.ordered_by.fname} ${order.ordered_by.lname}` : "-",
+    status: statusMap[order.status] ?? order.status,
+    priority: priorityMap[order.priority] ?? order.priority,
+    date: new Date(order.created_at).toLocaleString("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }),
+  };
+}
 import { 
   FlaskConical, 
   Search, 
@@ -22,47 +38,11 @@ import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 
-const labRequests = [
-  { 
-    id: "LAB-8821", 
-    patient: "Md Tajuddin", 
-    type: "Blood Test", 
-    doctor: "Dr. Sarah Miller", 
-    status: "Pending", 
-    priority: "Urgent",
-    date: "2026-05-11 09:30"
-  },
-  { 
-    id: "LAB-8820", 
-    patient: "Sarah Miller", 
-    type: "MRI Brain", 
-    doctor: "Dr. James Chen", 
-    status: "Processing", 
-    priority: "Normal",
-    date: "2026-05-11 08:15"
-  },
-  { 
-    id: "LAB-8819", 
-    patient: "Asif Khan", 
-    type: "Urine Analysis", 
-    doctor: "Dr. Elena Rodriguez", 
-    status: "Completed", 
-    priority: "Normal",
-    date: "2026-05-10 14:20"
-  },
-  { 
-    id: "LAB-8818", 
-    patient: "John Davis", 
-    type: "Chest X-Ray", 
-    doctor: "Dr. Sarah Miller", 
-    status: "Completed", 
-    priority: "Urgent",
-    date: "2026-05-10 11:00"
-  }
-];
-
 export default function LaboratoryPage() {
   const [filter, setFilter] = useState("All");
+
+  const { data: labData } = useQuery({ queryKey: ["lab-orders"], queryFn: () => fetchLabOrders(1) });
+  const labRequests = (labData?.data ?? []).map(toUiLabRequest);
 
   const filteredRequests = labRequests.filter(req => filter === "All" || req.status === filter);
 
@@ -230,14 +210,14 @@ export default function LaboratoryPage() {
                   <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-3">
                      <div className="flex justify-between items-start">
                         <div>
-                           <p className="text-xs font-black text-slate-900 dark:text-white">Complete Blood Count</p>
-                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Patient: Md Tajuddin</p>
+                           <p className="text-xs font-black text-slate-900 dark:text-white">{labRequests.find((r) => r.status === "Pending")?.type ?? "No pending validation"}</p>
+                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Patient: {labRequests.find((r) => r.status === "Pending")?.patient ?? "-"}</p>
                         </div>
                         <button className="p-1.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-100">
                            <FileSearch className="w-4 h-4 text-slate-400" />
                         </button>
                      </div>
-                     <p className="text-[10px] text-amber-600 font-bold bg-amber-50 dark:bg-amber-500/10 px-2 py-1 rounded w-fit border border-amber-200/30">Anormal Hemoglobin detected</p>
+                     <p className="text-[10px] text-amber-600 font-bold bg-amber-50 dark:bg-amber-500/10 px-2 py-1 rounded w-fit border border-amber-200/30">{labRequests.filter((r) => r.status === "Pending").length} orders awaiting validation</p>
                      <div className="flex gap-2 pt-2">
                         <button className="flex-1 py-2 bg-teal-600 text-white rounded-xl text-[9px] font-black uppercase tracking-widest shadow-lg shadow-teal-500/20">Approve</button>
                         <button className="flex-1 py-2 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-[9px] font-black uppercase tracking-widest">Review</button>

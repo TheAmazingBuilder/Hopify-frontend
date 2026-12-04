@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { dischargePatient, fetchHospitalizations } from "@/lib/api/hospitalization";
 import {
   Dialog,
   DialogContent,
@@ -21,13 +23,40 @@ interface DischargeModalProps {
 
 export default function DischargeModal({ open, onOpenChange, patientName, roomId }: DischargeModalProps) {
   const [report, setReport] = useState("");
+  const [stayUuid, setStayUuid] = useState(roomId);
+  const queryClient = useQueryClient();
+  const { data: staysData } = useQuery({
+    queryKey: ["hospitalizations", "active"],
+    queryFn: () => fetchHospitalizations("active"),
+    enabled: open,
+  });
+  const stays = staysData?.data ?? [];
+  const selectedStay = stays.find((s) => s.uuid === stayUuid);
+
+  const dischargeMutation = useMutation({
+    mutationFn: () =>
+      dischargePatient(stayUuid, {
+        discharge_type: "planned",
+        discharge_notes: report || undefined,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["hospitalizations"] });
+      toast.success(`Patient Discharged!`, {
+        description: `${selectedStay?.patient?.full_name ?? patientName} has been discharged. Discharge report generated.`,
+      });
+      onOpenChange(false);
+    },
+    onError: () => toast.error("Discharge failed. Please try again."),
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(`Patient Discharged!`, {
-      description: `${patientName} has been discharged from Room ${roomId}. Discharge report generated.`,
-    });
-    onOpenChange(false);
+    if (!stayUuid) {
+      toast.error("Select the stay to discharge first.");
+      return;
+    }
+    dischargeMutation.mutate();
   };
 
   return (
@@ -43,6 +72,22 @@ export default function DischargeModal({ open, onOpenChange, patientName, roomId
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6 mt-4">
+          <div>
+            <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Active Stay *</label>
+            <select
+              required
+              className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:border-teal-500 transition-all"
+              value={stayUuid}
+              onChange={(e) => setStayUuid(e.target.value)}
+            >
+              <option value="">Select stay</option>
+              {stays.map((stay) => (
+                <option key={stay.uuid} value={stay.uuid}>
+                  {stay.patient?.full_name ?? "Patient"}{stay.bed?.name ? ` - Bed ${stay.bed.name}` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
            <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-4">
                  <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">

@@ -16,7 +16,7 @@ export default function SettingsPage() {
           Config / Settings
         </p>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Clinic Settings</h1>
-        <p className="text-slate-500 dark:text-slate-400 mt-1">Configure your clinic's general settings and preferences.</p>
+        <p className="text-slate-500 dark:text-slate-400 mt-1">Configure your clinic&apos;s general settings and preferences.</p>
       </div>
 
       {/* Clinic Information */}
@@ -56,7 +56,7 @@ export default function SettingsPage() {
           </div>
           <div>
             <h2 className="font-bold text-lg text-slate-800 dark:text-slate-100">Business Hours</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">Set your clinic's operating hours.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Set your clinic&apos;s operating hours.</p>
           </div>
         </div>
         <div className="p-5">

@@ -1,6 +1,35 @@
 "use client";
 
 import { use, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchPatient } from "@/lib/api/patients";
+import type { ApiPatient } from "@/lib/api/types";
+
+function toUiPatientDetail(patient: ApiPatient) {
+  const name = patient.full_name ?? `${patient.fname} ${patient.lname}`.trim();
+  const age = patient.dob
+    ? Math.floor((Date.now() - new Date(patient.dob).getTime()) / (365.25 * 24 * 3600 * 1000))
+    : 0;
+  return {
+    id: patient.mrn,
+    name,
+    avatar: name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase(),
+    email: patient.email ?? "-",
+    phone: patient.phone ?? "-",
+    dob: patient.dob ?? "-",
+    age,
+    gender: patient.gender ?? "-",
+    bloodGroup: patient.blood_type ?? "-",
+    insurance: patient.insurances?.[0]?.provider ?? "-",
+    address: patient.city ?? "-",
+    status: "Active",
+    emergencyContact: { name: "-", phone: "-", relation: "-" },
+    allergies: (patient.allergies ?? []).map((a) => a.allergen ?? a.name ?? "").filter(Boolean),
+    antecedents: (patient.antecedents ?? []).map((a) => a.condition ?? a.name ?? a.description ?? "").filter(Boolean),
+    history: [] as Array<{ id: string; date: string; doctor: string; reason: string; diagnosis: string; prescription: string[]; type: string }>,
+    documents: [] as Array<{ name: string; size: string; date: string }>,
+  };
+}
 import { 
   ArrowLeft, 
   Calendar, 
@@ -26,64 +55,15 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-// Mock data for a single patient
-const patientData = {
-  id: "PAT-0012",
-  name: "Md Tajuddin",
-  avatar: "MT",
-  email: "tajuddin@example.com",
-  phone: "+880 1711-223344",
-  dob: "1992-05-15",
-  age: 34,
-  gender: "Male",
-  bloodGroup: "O+",
-  insurance: "MetLife Medical #882299",
-  address: "Dhaka, Bangladesh",
-  status: "Active",
-  emergencyContact: {
-    name: "Farhana Ahmed",
-    phone: "+880 1722-998877",
-    relation: "Spouse"
-  },
-  allergies: ["Penicillin", "Peanuts"],
-  antecedents: ["Type 2 Diabetes", "Mild Hypertension"],
-  history: [
-    {
-      id: "VIS-102",
-      date: "Apr 15, 2026",
-      doctor: "Dr. Sarah Miller",
-      reason: "General Checkup",
-      diagnosis: "Stable. Blood pressure slightly elevated.",
-      prescription: ["Metformin 500mg", "Lisinopril 10mg"],
-      type: "Consultation"
-    },
-    {
-      id: "LAB-405",
-      date: "Mar 20, 2026",
-      doctor: "Dr. James Chen",
-      reason: "Blood Test",
-      diagnosis: "HbA1c: 6.8% (Borderline)",
-      prescription: [],
-      type: "Laboratory"
-    },
-    {
-      id: "VIS-089",
-      date: "Jan 05, 2026",
-      doctor: "Dr. Sarah Miller",
-      reason: "Flu Symptoms",
-      diagnosis: "Common Cold",
-      prescription: ["Paracetamol 500mg"],
-      type: "Urgency"
-    }
-  ],
-  documents: [
-    { name: "Blood_Analysis_March.pdf", size: "1.2 MB", date: "Mar 20, 2026" },
-    { name: "Chest_XRay_Results.pdf", size: "4.5 MB", date: "Jan 10, 2026" }
-  ]
-};
-
 export default function PatientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const { data: patientResponse } = useQuery({
+    queryKey: ["patient", id],
+    queryFn: () => fetchPatient(id),
+  });
+  const patientData = patientResponse?.data
+    ? toUiPatientDetail(patientResponse.data)
+    : toUiPatientDetail({ uuid: id, mrn: "-", fname: "", lname: "", email: null, phone: null, dob: null, gender: null, created_at: null });
   const [activeTab, setActiveTab] = useState("overview");
 
   return (

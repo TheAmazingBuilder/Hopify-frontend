@@ -13,54 +13,30 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { fetchAlerts } from "@/lib/api/dashboard";
+import type { DashboardAlert } from "@/lib/api/types";
 
-const alerts = [
-  { 
-    id: 1, 
-    type: "critical", 
-    title: "Critical Lab Result", 
-    desc: "Patient: Emma Thompson — Potassium: 6.2 mmol/L", 
-    time: "2m ago",
-    icon: FlaskConical,
-    category: "Laboratory"
-  },
-  { 
-    id: 2, 
-    type: "critical", 
-    title: "Unstable Vital Signs", 
-    desc: "Patient: Marc Rossi (ICU-04) — SpO2: 88%", 
-    time: "Live",
-    icon: Activity,
-    category: "Monitoring"
-  },
-  { 
-    id: 3, 
-    type: "urgent", 
-    title: "Medication Interaction", 
-    desc: "Major Alert: Warfarin + Ibuprofen (Dr. Sarah)", 
-    time: "15m ago",
-    icon: Pill,
-    category: "Pharmacy"
-  },
-  { 
-    id: 4, 
-    type: "urgent", 
-    title: "Urgent Imaging Missing", 
-    desc: "Brain CT (Emergency) — Ready since 2h", 
-    time: "2h ago",
-    icon: FileWarning,
-    category: "Radiology"
-  },
-  { 
-    id: 5, 
-    type: "moderate", 
-    title: "Low Pharmacy Stock", 
-    desc: "Insulin Aspart — 5 units remaining", 
-    time: "This morning",
-    icon: Pill,
-    category: "Logistics"
-  },
-];
+const ALERT_META: Record<string, { title: string; category: string; icon: typeof AlertTriangle }> = {
+  bed_capacity: { title: "Bed Capacity", category: "Capacity", icon: Activity },
+  low_stock: { title: "Low Pharmacy Stock", category: "Pharmacy", icon: Pill },
+  expiring_stock: { title: "Expiring Stock", category: "Pharmacy", icon: Pill },
+  lab_pending: { title: "Lab Orders Pending", category: "Laboratory", icon: FlaskConical },
+  overdue_invoices: { title: "Overdue Invoices", category: "Billing", icon: FileWarning },
+};
+
+function toUiAlert(alert: DashboardAlert, index: number) {
+  const meta = ALERT_META[alert.type] ?? { title: "Alert", category: "General", icon: AlertTriangle };
+  return {
+    id: index + 1,
+    type: alert.level === "critical" ? "critical" : "moderate",
+    title: meta.title,
+    desc: alert.message,
+    time: "Now",
+    icon: meta.icon,
+    category: meta.category,
+  };
+}
 
 const getAlertStyles = (type: string) => {
   switch (type) {
@@ -72,6 +48,15 @@ const getAlertStyles = (type: string) => {
 };
 
 export default function AlertsZone() {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["dashboard", "alerts"],
+    queryFn: fetchAlerts,
+    refetchInterval: 60_000,
+  });
+
+  const alerts = (data?.data ?? []).map(toUiAlert);
+  const criticalCount = alerts.filter((a) => a.type === "critical").length;
+
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] shadow-sm flex flex-col h-full overflow-hidden">
       <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
@@ -81,12 +66,17 @@ export default function AlertsZone() {
           </div>
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">Alerts & Emergencies</h3>
-            <p className="text-[9px] font-bold text-rose-500 uppercase tracking-widest mt-0.5 animate-pulse">2 Critical detected</p>
+            <p className="text-[9px] font-bold text-rose-500 uppercase tracking-widest mt-0.5 animate-pulse">
+              {isLoading ? "Loading..." : isError ? "Unavailable" : `${criticalCount} Critical detected`}
+            </p>
           </div>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3 max-h-[600px] scrollbar-hide">
+        {!isLoading && !isError && alerts.length === 0 && (
+          <p className="text-xs font-semibold text-slate-400 p-2">No active alerts.</p>
+        )}
         {alerts.map((alert, idx) => (
           <motion.div
             key={alert.id}

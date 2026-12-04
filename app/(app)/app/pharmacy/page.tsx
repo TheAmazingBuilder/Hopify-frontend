@@ -9,24 +9,45 @@ import {
   AlertCircle, TrendingUp
 } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchInventory, fetchPrescriptions, type ApiInventoryItem, type ApiPrescription } from "@/lib/api/pharmacy";
+
+function toUiInventory(item: ApiInventoryItem) {
+  const quantity = Number(item.quantity);
+  const expiringSoon = item.expires_at
+    ? new Date(item.expires_at).getTime() < Date.now() + 30 * 24 * 3600 * 1000
+    : false;
+  return {
+    id: item.uuid,
+    name: item.medication?.name ?? "Unknown medication",
+    category: item.medication?.form ?? "-",
+    stock: quantity,
+    unit: item.medication?.unit ?? "units",
+    expiry: item.expires_at ?? "-",
+    status: quantity <= 0 ? "Out of Stock" : item.is_low_stock ? "Low Stock" : expiringSoon ? "Expiring Soon" : "In Stock",
+    price: Number(item.unit_cost),
+    supplier: item.supplier ?? "-",
+  };
+}
+
+function toUiOrder(rx: ApiPrescription) {
+  return {
+    id: rx.prescription_number,
+    patient: rx.patient ? `${rx.patient.fname} ${rx.patient.lname}`.trim() : "Unknown patient",
+    med: rx.items?.[0]?.medication?.name ?? "Prescription",
+    date: new Date(rx.created_at).toLocaleDateString("en-US", { month: "short", day: "2-digit" }),
+    status: rx.status === "dispensed" ? "Ready" : "Pending",
+  };
+}
 import { cn } from "@/lib/utils";
 import SaleModal from "@/components/modals/sale-modal";
 
-const inventory = [
-  { id: "MED-001", name: "Amoxicillin", category: "Antibiotics", stock: 850, unit: "Capsules", expiry: "2025-12-15", status: "In Stock", price: 12.50, supplier: "PharmaCorp" },
-  { id: "MED-002", name: "Paracetamol", category: "Analgesics", stock: 45, unit: "Tablets", expiry: "2024-08-20", status: "Low Stock", price: 5.00, supplier: "MediSupply" },
-  { id: "MED-003", name: "Insulin Glargine", category: "Antidiabetic", stock: 120, unit: "Vials", expiry: "2025-01-10", status: "In Stock", price: 45.00, supplier: "BioLife" },
-  { id: "MED-004", name: "Atorvastatin", category: "Statins", stock: 0, unit: "Tablets", expiry: "2024-10-30", status: "Out of Stock", price: 18.00, supplier: "PharmaCorp" },
-  { id: "MED-005", name: "Diazepam", category: "Sedatives", stock: 15, unit: "Tablets", expiry: "2024-05-15", status: "Expiring Soon", price: 22.00, supplier: "MediSupply" },
-];
-
-const pendingOrders = [
-  { id: "ORD-992", patient: "Md Tajuddin", med: "Amoxicillin", date: "Today", status: "Pending" },
-  { id: "ORD-991", patient: "Sarah Miller", med: "Lisinopril", date: "2h ago", status: "Ready" },
-];
-
 export default function PharmacyPage() {
   const [filter, setFilter] = useState("All");
+  const { data: inventoryData } = useQuery({ queryKey: ["inventory"], queryFn: () => fetchInventory(1) });
+  const { data: prescriptionsData } = useQuery({ queryKey: ["prescriptions"], queryFn: () => fetchPrescriptions(1) });
+  const inventory = (inventoryData?.data ?? []).map(toUiInventory);
+  const pendingOrders = (prescriptionsData?.data ?? []).map(toUiOrder);
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">

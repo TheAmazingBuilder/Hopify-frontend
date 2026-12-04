@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { 
-  Search, Users, Calendar, Activity, 
+import {
+  Search, Users, Calendar, Activity,
   FileText, Command, X, ArrowRight,
-  Stethoscope, Pill, FlaskConical
+  Stethoscope, Pill, FlaskConical, AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { LucideIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchPatients } from "@/lib/api/patients";
+import { fetchDoctors } from "@/lib/api/employees";
 import Link from "next/link";
 
 interface SearchResult {
@@ -15,27 +19,49 @@ interface SearchResult {
   title: string;
   subtitle: string;
   href: string;
-  icon: any;
+  icon: LucideIcon;
 }
-
-const mockResults: SearchResult[] = [
-  { id: "1", type: "patient", title: "John Doe", subtitle: "Patient ID: #P-10293", href: "/app/patients", icon: Users },
-  { id: "2", type: "appointment", title: "Cardiac Surgery", subtitle: "Dr. Tajuddin • Tomorrow, 10:00 AM", href: "/app/calendar", icon: Activity },
-  { id: "3", type: "doctor", title: "Dr. Sarah Smith", subtitle: "Cardiology Specialist", href: "/app/doctors", icon: Stethoscope },
-  { id: "4", type: "report", title: "Lab Results - Blood Test", subtitle: "Patient: Emma Wilson • 2 hours ago", href: "/app/laboratory", icon: FlaskConical },
-];
 
 export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
 
+  const { data: patientsData } = useQuery({
+    queryKey: ["search", "patients", query],
+    queryFn: () => fetchPatients(1, query),
+    enabled: isOpen && query.length > 1,
+  });
+  const { data: doctorsData } = useQuery({
+    queryKey: ["search", "doctors"],
+    queryFn: fetchDoctors,
+    enabled: isOpen && query.length > 1,
+  });
+
   useEffect(() => {
-    if (query.length > 1) {
-      setResults(mockResults.filter(r => r.title.toLowerCase().includes(query.toLowerCase())));
-    } else {
+    if (query.length <= 1) {
       setResults([]);
+      return;
     }
-  }, [query]);
+    const patientResults: SearchResult[] = (patientsData?.data ?? []).map((patient) => ({
+      id: patient.uuid,
+      type: "patient",
+      title: `${patient.fname} ${patient.lname}`.trim(),
+      subtitle: `Patient ID: ${patient.mrn}`,
+      href: `/app/patients/${patient.uuid}`,
+      icon: Users,
+    }));
+    const doctorResults: SearchResult[] = (doctorsData?.data ?? [])
+      .filter((doc) => doc.full_name.toLowerCase().includes(query.toLowerCase()))
+      .map((doc) => ({
+        id: doc.uuid,
+        type: "doctor",
+        title: `Dr. ${doc.full_name}`,
+        subtitle: doc.specialization ?? doc.role_type,
+        href: "/app/doctors",
+        icon: Stethoscope,
+      }));
+    setResults([...patientResults, ...doctorResults]);
+  }, [query, patientsData, doctorsData]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

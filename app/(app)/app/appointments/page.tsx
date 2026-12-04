@@ -15,44 +15,29 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { fetchAppointments, type ApiAppointmentFull } from "@/lib/api/appointments"
 
-const appointments = [
-  {
-    id: "APT-2026-001",
-    patient: { name: "Md Tajuddin", avatar: "MT", email: "tajuddin@example.com" },
-    service: "General Consultation",
-    datetime: "Apr 26, 2026 • 9:30 AM - 10:00 AM",
-    status: "scheduled",
-  },
-  {
-    id: "APT-2026-002",
-    patient: { name: "Shakib", avatar: "S", email: "shakib.h@example.com" },
-    service: "Follow Up Visit",
-    datetime: "Apr 26, 2026 • 10:30 AM - 11:00 AM",
-    status: "scheduled",
-  },
-  {
-    id: "APT-2026-003",
-    patient: { name: "Asif Khan", avatar: "AK", email: "asif.k@example.com" },
-    service: "Routine Checkup",
-    datetime: "Apr 27, 2026 • 9:00 AM - 9:45 AM",
-    status: "completed",
-  },
-  {
-    id: "APT-2026-004",
-    patient: { name: "Rakib", avatar: "R", email: "rakib99@example.com" },
-    service: "Dermatology Review",
-    datetime: "Apr 27, 2026 • 11:30 AM - 12:00 PM",
-    status: "cancelled",
-  },
-  {
-    id: "APT-2026-005",
-    patient: { name: "Hasan Mahmud", avatar: "HM", email: "hasan.m@example.com" },
-    service: "General Consultation",
-    datetime: "Apr 28, 2026 • 14:00 PM - 14:30 PM",
-    status: "no_show",
-  },
-];
+function toUiAppointment(apt: ApiAppointmentFull) {
+  const patientName = apt.patient ? `${apt.patient.fname} ${apt.patient.lname}`.trim() : "Unknown patient";
+  const start = new Date(apt.start_time);
+  const end = new Date(apt.end_time);
+  const statusMap: Record<string, string> = {
+    pending: "scheduled", confirmed: "scheduled", in_progress: "scheduled",
+    completed: "completed", cancelled: "cancelled", no_show: "no_show",
+  };
+  return {
+    id: apt.uuid,
+    patient: {
+      name: patientName,
+      avatar: patientName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase(),
+      email: apt.patient?.email ?? "-",
+    },
+    service: apt.type ?? "Consultation",
+    datetime: `${start.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })} • ${start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} - ${end.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`,
+    status: statusMap[apt.status] ?? "scheduled",
+  };
+}
 
 const statusStyles = {
   scheduled: "bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-100 dark:border-teal-500/20",
@@ -71,6 +56,9 @@ const statusIcons = {
 export default function AppointmentsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
+
+  const { data: appointmentsData } = useQuery({ queryKey: ["appointments"], queryFn: () => fetchAppointments(1) });
+  const appointments = (appointmentsData?.data ?? []).map(toUiAppointment);
 
   const filteredAppointments = appointments.filter((apt) => {
     const matchesSearch = apt.patient.name.toLowerCase().includes(searchQuery.toLowerCase()) || 

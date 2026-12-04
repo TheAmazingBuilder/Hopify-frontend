@@ -15,8 +15,11 @@ import {
   TrendingDown,
   AlertCircle
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { fetchKpis } from "@/lib/api/dashboard";
 
 interface KPICardProps {
   title: string;
@@ -26,7 +29,7 @@ interface KPICardProps {
     isUp: boolean;
     label: string;
   };
-  icon: any;
+  icon: LucideIcon;
   color: string;
   alert?: {
     message: string;
@@ -97,75 +100,103 @@ const KPICard = ({ title, value, trend, icon: Icon, color, alert, progress, subV
 );
 
 export default function KPIGrid() {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["dashboard", "kpis"],
+    queryFn: fetchKpis,
+    refetchInterval: 60_000,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        {Array.from({ length: 10 }).map((_, i) => (
+          <div key={i} className="h-32 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
+        ))}
+      </div>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="p-4 rounded-2xl border border-rose-200 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 text-rose-600 text-sm font-semibold">
+        Unable to load dashboard metrics. Check that the API is reachable.
+      </div>
+    );
+  }
+
+  const kpis = data.data;
+  const occupancy = Math.round(kpis.bed_occupancy_rate);
+
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-      <KPICard 
-        title="Active Patients" 
-        value="128" 
-        trend={{ value: "12%", isUp: true, label: "vs yesterday" }}
+      <KPICard
+        title="Hospitalized Patients"
+        value={kpis.hospitalized_patients}
         icon={Users}
         color="bg-teal-50 dark:bg-teal-500/10 text-teal-600 dark:text-teal-400"
       />
-      <KPICard 
-        title="New Admissions" 
-        value="14" 
-        trend={{ value: "4%", isUp: false, label: "vs yesterday" }}
+      <KPICard
+        title="Admissions Today"
+        value={kpis.admissions_today}
         icon={UserPlus}
         color="bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
       />
-      <KPICard 
-        title="Bed Occupancy" 
-        value="84" 
+      <KPICard
+        title="Bed Occupancy"
+        value={occupancy}
         subValue="%"
-        progress={84}
+        progress={occupancy}
         icon={Bed}
         color="bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400"
-        alert={{ message: "Critical > 80%", level: "warning" }}
+        alert={
+          occupancy >= 90
+            ? { message: "Critical capacity", level: "critical" }
+            : occupancy >= 80
+              ? { message: "High occupancy", level: "warning" }
+              : undefined
+        }
       />
-      <KPICard 
-        title="Today's Appt" 
-        value="42" 
-        trend={{ value: "+8", isUp: true, label: "new" }}
+      <KPICard
+        title="Today's Appt"
+        value={kpis.appointments_today.total}
+        subValue={`${kpis.appointments_today.confirmed} confirmed`}
         icon={Calendar}
         color="bg-cyan-50 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-400"
       />
-      <KPICard 
-        title="ER Wait Time" 
-        value="18" 
-        subValue="min"
+      <KPICard
+        title="Pending Appt"
+        value={kpis.appointments_today.pending}
         icon={Activity}
         color="bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400"
-        alert={{ message: "Alert > 15m", level: "critical" }}
       />
-      <KPICard 
-        title="Consultations" 
-        value="36" 
+      <KPICard
+        title="Consultations Today"
+        value={kpis.consultations_today}
         icon={Stethoscope}
         color="bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400"
       />
-      <KPICard 
-        title="Pending Labs" 
-        value="09" 
+      <KPICard
+        title="Pending Labs"
+        value={kpis.lab_pending}
         icon={FlaskConical}
         color="bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400"
       />
-      <KPICard 
-        title="Daily Revenue" 
-        value="12.5k" 
+      <KPICard
+        title="Daily Revenue"
+        value={kpis.revenue_today.toLocaleString("en-CA", { maximumFractionDigits: 0 })}
         subValue="CAD"
-        trend={{ value: "20%", isUp: true, label: "vs yesterday" }}
         icon={DollarSign}
         color="bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
       />
-      <KPICard 
-        title="Active Staff" 
-        value="24" 
+      <KPICard
+        title="Staff On Shift"
+        value={kpis.staff_on_shift_today}
         icon={Briefcase}
         color="bg-slate-50 dark:bg-slate-500/10 text-slate-600 dark:text-slate-400"
       />
-      <KPICard 
-        title="Discharged" 
-        value="06" 
+      <KPICard
+        title="Discharges Today"
+        value={kpis.discharges_today}
         icon={UserMinus}
         color="bg-gray-50 dark:bg-gray-500/10 text-gray-600 dark:text-gray-400"
       />

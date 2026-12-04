@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createEmployee } from "@/lib/api/employees";
 import { 
   X, Plus, Stethoscope, Mail, Phone, 
   Award, Clock, CheckCircle2, Loader2 
@@ -10,20 +12,38 @@ import { toast } from "sonner";
 
 export default function AddDoctorModal() {
   const [isOpen, setIsOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [form, setForm] = useState({ name: "", specialty: "", email: "", phone: "" });
+  const queryClient = useQueryClient();
+
+  const createMutation = useMutation({
+    mutationFn: () => {
+      const parts = form.name.trim().split(/\s+/);
+      const fname = parts[0] ?? "";
+      const lname = parts.slice(1).join(" ") || "-";
+      return createEmployee({
+        fname,
+        lname,
+        role_type: "doctor",
+        specialization: form.specialty || undefined,
+        email: form.email || undefined,
+        phone: form.phone || undefined,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["employees"] });
+      setIsOpen(false);
+      toast.success("New doctor added successfully!", {
+        description: `${form.name} has been registered to the team.`
+      });
+      setForm({ name: "", specialty: "", email: "", phone: "" });
+    },
+    onError: () => toast.error("Could not add the doctor. Please check the form."),
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
-      setIsOpen(false);
-      toast.success("New doctor added successfully!", {
-        description: "Dr. Miller has been registered to the team."
-      });
-    }, 1500);
+    createMutation.mutate();
   };
 
   if (!isOpen) {
@@ -68,16 +88,19 @@ export default function AddDoctorModal() {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Full Name</label>
-              <input 
+              <input
                 required
-                type="text" 
-                placeholder="Dr. Sarah Miller" 
+                type="text"
+                placeholder="Dr. Sarah Miller"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
                 className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all dark:text-slate-200"
               />
             </div>
             <div className="space-y-2">
               <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Specialty</label>
-              <select className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all dark:text-slate-200">
+              <select value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all dark:text-slate-200">
+                <option value="">Select specialty</option>
                 <option>Cardiologist</option>
                 <option>Neurologist</option>
                 <option>Pediatrician</option>
@@ -92,10 +115,12 @@ export default function AddDoctorModal() {
               <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Email</label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input 
+                <input
                   required
-                  type="email" 
-                  placeholder="miller@hopify.com" 
+                  type="email"
+                  placeholder="miller@hopify.com"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
                   className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all dark:text-slate-200"
                 />
               </div>
@@ -104,10 +129,12 @@ export default function AddDoctorModal() {
               <label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Phone</label>
               <div className="relative">
                 <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input 
+                <input
                   required
-                  type="tel" 
-                  placeholder="+1 (555) 000-0000" 
+                  type="tel"
+                  placeholder="+1 (555) 000-0000"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all dark:text-slate-200"
                 />
               </div>
@@ -141,10 +168,10 @@ export default function AddDoctorModal() {
 
           <button 
             type="submit"
-            disabled={loading}
+            disabled={createMutation.isPending}
             className="w-full mt-4 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white py-4 rounded-2xl font-bold text-sm transition-all shadow-lg shadow-teal-500/25 flex items-center justify-center gap-2 group disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            {loading ? (
+            {createMutation.isPending ? (
               <Loader2 className="w-5 h-5 animate-spin" />
             ) : (
               <>

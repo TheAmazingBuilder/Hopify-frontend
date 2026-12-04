@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Mail, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { Mail, ArrowLeft, ArrowRight, Loader2, Building2 } from "lucide-react";
 import { useState } from "react";
 import { resetPassword } from "@/app/actions/auth";
 import { toast } from "sonner";
@@ -40,6 +40,21 @@ export default function ForgotPasswordPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="space-y-2">
+          <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 ml-1">Clinic identifier</label>
+          <div className="relative">
+            <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <input
+              name="clinic"
+              type="text"
+              required
+              placeholder="my-clinic"
+              autoComplete="organization"
+              className="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:bg-white dark:focus:bg-slate-900 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all dark:text-slate-200"
+            />
+          </div>
+        </div>
+
         <div className="space-y-2">
           <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 ml-1">Email address</label>
           <div className="relative">
