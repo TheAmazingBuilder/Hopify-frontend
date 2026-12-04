@@ -21,7 +21,7 @@ export default function AuthLayout({
 
         <Link href="/" className="flex items-center gap-2.5 relative z-10" aria-label="Hopify - accueil">
           <LogoMark className="h-10 w-10" />
-          <span className="text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">Hopify</span>
+          <span className="text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">Hopify<span className="text-[#0B5A66] dark:text-teal-400">.</span></span>
         </Link>
 
         <div className="relative z-10 flex flex-col items-center text-center max-w-lg mx-auto">
@@ -56,7 +56,7 @@ export default function AuthLayout({
         <div className="lg:hidden absolute top-8 left-8">
            <Link href="/" className="flex items-center gap-2.5" aria-label="Hopify - accueil">
             <LogoMark className="h-8 w-8" />
-            <span className="text-xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Hopify</span>
+            <span className="text-xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Hopify<span className="text-[#0B5A66] dark:text-teal-400">.</span></span>
           </Link>
         </div>
         
